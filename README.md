@@ -2,9 +2,9 @@
 
 An AI agent skill that builds an interactive web page for designing a timber-framed greenhouse in Australia.
 
-The page has a 3D drawing, parts list, cut list, cost estimate, timber size check, wind class estimate, rainwater tank options and a tab for placing the design in a photo of your site.
+The page has a 3D drawing, parts list, cut list, cost estimate, timber size check, bracing advice, wind class estimate, rainwater tank options and a tab for placing the design in a photo of your site.
 
-> **Planning estimate only.** This is not an engineered design or a compliance certificate. Posts, footings, bracing, tie-downs, fixings and snow are not checked. Have an engineer and a building surveyor or certifier confirm any design before you build it.
+> **Planning estimate only.** This is not an engineered design or a compliance certificate. Timber sizes and bracing get simplified checks. Posts, footings, tie-downs, fixings and snow are not checked. Have an engineer and a building surveyor or certifier confirm any design before you build it.
 
 ## Use the page without AI
 

@@ -12,6 +12,7 @@ One HTML file, no build step or libraries. It loads the Outfit font from Google 
 | Slider limits | `<input type="range"` for `L`, `W`, `W2`, `H`, `P` |
 | Wind class | `wind(o)` |
 | Timber check | `timber(s,wd,g)` |
+| Bracing check and ratings | `brace(s,wd,g)`, `BR`, and `BT` for names |
 | Quantities, layout and cut list | `calc(s,pr)` |
 | 3D drawing | `scene(c,o)` |
 | Standards and approval text | `rules()` |

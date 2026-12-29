@@ -69,7 +69,9 @@ with sync_playwright() as p:
     print("Cost:", text("#total"))
     pg.click("#t-site")
     print("Wind:", " ".join(pg.locator("#wc").inner_text().split()))
-    warn = ["TIMBER: " + " ".join(x.split()) for x in pg.locator("#alarm li").all_text_contents()]
+    warn = pg.evaluate("""()=>[...document.querySelectorAll('#alarm .w')].flatMap(w=>{
+        const kind=w.querySelector('h2').textContent.startsWith('Bracing')?'BRACING: ':'TIMBER: ';
+        return [...w.querySelectorAll('li')].map(l=>kind+l.textContent.replace(/\\s+/g,' ').trim())})""")
     warn += [" ".join(x.split()) for x in pg.locator("#note .bad").all_text_contents()]
     print("Warnings:" if warn else "Warnings: none")
     for w in warn:

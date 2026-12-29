@@ -1,6 +1,6 @@
 ---
 name: greenhouse-builder
-description: Builds an interactive web page for designing a timber-framed greenhouse in Australia, with a 3D drawing, parts list, cut list, costs, timber strength check, AS 4055 wind class estimate, rainwater tank and photo placement. Use whenever someone wants to design, plan, size, price or visualise a greenhouse or glasshouse, or asks for a greenhouse configurator, planner, kit designer or cut list, even if they do not ask for a web page.
+description: Builds an interactive web page for designing a timber-framed greenhouse in Australia, with a 3D drawing, parts list, cut list, costs, timber strength check, bracing advice, AS 4055 wind class estimate, rainwater tank and photo placement. Use whenever someone wants to design, plan, size, price or visualise a greenhouse or glasshouse, or asks for a greenhouse configurator, planner, kit designer or cut list, even if they do not ask for a web page.
 license: MIT
 ---
 
@@ -33,13 +33,14 @@ Edit the built copy, not the bundled asset. Read `references/code-map.md` first.
 Keep these in every version:
 - the MIT licence comment at the top, which the licence requires
 - the trademark notice at the bottom
-- "What this tool does not prove", the timber alarm and the "not engineered" text, because people may build from the result
+- "What this tool does not prove", the timber and bracing alarms and the "not engineered" text, because people may build from the result
 
-Do not loosen the timber or wind calculations to clear a warning. Change the design instead: larger timber, MGP12, or a smaller span.
+Do not loosen the timber, bracing or wind calculations to clear a warning. Change the design instead: larger timber, MGP12, a smaller span, recommended bracing, or a door or vent moved to free up wall for bracing.
 
 ## Limits to be honest about
 
 - **Australia only.** Prices, wind regions, standards and approval rules are Australian. For another country, say so before building. The 3D drawing and cut list still help, but the wind class, approvals and prices do not apply.
-- **Not checked:** posts, footings, bracing, door frames, tie-downs, fixings and snow. Cyclonic regions C and D get no timber check and need an engineered design.
+- **Simplified checks only:** timber sizes and bracing. Post bays are often narrower than the published bracing ratings are written for, so an engineer must confirm the bracing.
+- **Not checked:** posts, footings, brace fixings, door frames, tie-downs, other fixings and snow. Cyclonic regions C and D get no timber or bracing check and need an engineered design.
 - **Rules go out of date.** The page's standards and approval notes were checked on 29 December 2026. If it is well after that, tell the person to confirm them at ncc.abcb.gov.au and with their council.
 - **Shape.** It draws a single-slope roof on a rectangle, or a four-sided plan with one angled side. It cannot do gable, dome or hoop shapes. Say so instead of forcing a fit.
