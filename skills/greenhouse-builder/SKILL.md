@@ -24,7 +24,7 @@ The finished page is bundled at `assets/greenhouse-builder.html`. Build from tha
    ```
    Leave out `--config` for the standard page. This opens the page in a headless browser, confirms the settings loaded, and prints the size, cost, wind class and warnings. If it reports SKIPPED, Playwright is not installed: say the page was not tested in a browser.
 5. **Deliver the file unchanged.** If a tool for publishing web pages or artifacts is available, use it with the built file, and declare the `downloads` capability if the tool supports capabilities (the "Save picture" button uses it, and falls back without it). Otherwise give the person the HTML file.
-6. **Reply briefly.** Give the size and approximate cost, and repeat every warning that `check.py` printed. Say it is a planning estimate, and that an engineer and a building surveyor or certifier need to confirm the design before anyone builds it.
+6. **Reply briefly.** Give the size and approximate cost, and repeat every warning that `check.py` printed, and any bracing it lists as left to an engineer. Say it is a planning estimate, and that an engineer and a building surveyor or certifier need to confirm the design before anyone builds it.
 
 ## If they want the page itself changed
 
@@ -35,7 +35,7 @@ Keep these in every version:
 - the trademark notice at the bottom
 - "What this tool does not prove", the timber and bracing alarms and the "not engineered" text, because people may build from the result
 
-Do not loosen the timber, bracing or wind calculations to clear a warning. Change the design instead: larger timber, MGP12, a smaller span, recommended bracing, or a door or vent moved to free up wall for bracing.
+Do not loosen the timber, bracing or wind calculations to clear a warning. Change the design instead: larger timber, MGP12, a smaller span, recommended bracing, or a door or vent moved to free up wall for bracing. If no listed bracing is enough, set that wall to engineered bracing only if the person agrees to get it designed.
 
 ## Limits to be honest about
 

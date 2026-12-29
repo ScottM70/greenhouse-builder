@@ -50,9 +50,10 @@ A JSON object with two optional parts, `design` and `prices`. Every key is optio
 **Bracing (`brace`):** an object with any of `H`, `S`, `A`, `B` and `R` for the roof, for example `{"A": "ply", "R": "st10"}`.
 - `rec` recommended strap, which picks the size and number of bays for the wind class. Leave a wall out to get this.
 - `st8` strap 30x0.8, `st10` strap 30x1.0, `none` no bracing
+- `eng` engineered bracing designed by others. The page does not check it, and leaves it out of the cost unless the `eng` price is set
 - `wood` crossed timber braces and `ply` plywood panels, for walls only
 
-Use anything but `rec` only when the person asked for it. The page warns if their choice is too light.
+Use anything but `rec` only when the person asked for it. Never choose `eng` just to clear a warning: it means an engineer is designing that bracing. The page warns if their choice is too light.
 
 **Cladding:** `ice` diffused polycarbonate, `clear` clear polycarbonate, `ll2` Laserlite 2000, `ll3` Laserlite 3000, `twin` twin-wall polycarbonate, `steel` COLORBOND corrugated, `film` greenhouse film.
 
@@ -71,6 +72,6 @@ Use anything but `rec` only when the person asked for it. The page warns if thei
 
 ## prices
 
-Australian dollars, replacing the default for that item. Per metre: `p130` and `p80` posts, `ice`, `clear`, `ll2`, `ll3`, `twin`, `steel`, `film`, `gut` gutter, `pipe` diverter pipe. Each: `conc` concrete bag, `hinge`, `latch`, `vent` opener set, `rs` roofing screw, `bs` batten screw, `cb` coach bolt, `tie` rafter tie-down, `nail` fixings box, `fit` gutter fittings, `brk` gutter bracket, `down` downpipe, `leaf` leaf screen, `flush` first flush kit, `t2`, `t3`, `t5` tanks, `pad` tank base, `tkfit` tank connection, `st8` and `st10` 30 m strap rolls, `tens` strap tensioner, `ply` plywood sheet.
+Australian dollars, replacing the default for that item. Per metre: `p130` and `p80` posts, `ice`, `clear`, `ll2`, `ll3`, `twin`, `steel`, `film`, `gut` gutter, `pipe` diverter pipe. Each: `conc` concrete bag, `hinge`, `latch`, `vent` opener set, `rs` roofing screw, `bs` batten screw, `cb` coach bolt, `tie` rafter tie-down, `nail` fixings box, `fit` gutter fittings, `brk` gutter bracket, `down` downpipe, `leaf` leaf screen, `flush` first flush kit, `t2`, `t3`, `t5` tanks, `pad` tank base, `tkfit` tank connection, `st8` and `st10` 30 m strap rolls, `tens` strap tensioner, `ply` plywood sheet, `eng` engineered bracing for one wall or the roof (default 0).
 
 Framing timber is per metre: `t70`, `t90`, `t120`, `t140`, `t190`, `t240`, `t290` (all x45), `t35` (70x35) and `t9035` (90x35). These are MGP10 H3. Add `_123` for MGP12 H3, `_104` for MGP10 H4 or `_124` for MGP12 H4, for example `t140_123`.

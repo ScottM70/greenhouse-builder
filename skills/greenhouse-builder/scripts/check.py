@@ -76,6 +76,11 @@ with sync_playwright() as p:
     print("Warnings:" if warn else "Warnings: none")
     for w in warn:
         print("-", w)
+    names = {"H": "high side", "S": "low side", "A": "end A", "B": "end B", "R": "roof"}
+    left = [names[k] for k, t in (state or {}).get("S", {}).get("brace", {}).items() if t == "eng"]
+    if left:
+        unpriced = "" if state["price"].get("eng") else ", and not included in the cost"
+        print(f"Left to an engineer: bracing for {', '.join(left)}. Not checked by the page{unpriced}")
     before = text("#size")
     pg.evaluate("()=>{const e=document.getElementById('L');e.value=e.value>7?4:9;e.dispatchEvent(new Event('input',{bubbles:true}))}")
     if text("#size") == before:

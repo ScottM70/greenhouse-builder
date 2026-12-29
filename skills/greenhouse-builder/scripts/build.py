@@ -17,11 +17,11 @@ RANGE = {"L": (2.4, 12), "W": (2, 5.4), "W2": (2, 5.4), "H": (2.1, 3), "P": (5, 
 ENUM = {"shape": ["R", "A"], "grade": ["10", "12"], "treat": ["3", "4"], "roof": CLAD, "wall": CLAD,
         "roofc": STEEL, "wallc": STEEL, "roofl": LL2, "walll": LL2, "roofh": LL3, "wallh": LL3,
         "R": [0, 1, 2], "T": ["", "t2", "t3", "t5"], "TW": WALLS}
-BRACE = ["rec", "st8", "st10", "wood", "ply", "none"]
+BRACE = ["rec", "st8", "st10", "wood", "ply", "eng", "none"]
 SITE = {"st": ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"], "rg": ["A", "B1", "B2", "C", "D"],
         "tc": ["3", "2.5", "2", "1"], "sh": ["FS", "PS", "NS"], "sl": list("01234"), "hp": list("01234")}
 PRICE = set("p130 p80 conc hinge latch vent rs bs cb tie nail gut fit brk down leaf flush pipe "
-            "t2 t3 t5 pad tkfit st8 st10 tens ply".split()) | set(CLAD)
+            "t2 t3 t5 pad tkfit st8 st10 tens ply eng".split()) | set(CLAD)
 TIMBER = re.compile(r"t(35|9035|70|90|120|140|190|240|290)(_(123|104|124))?")
 
 
@@ -57,7 +57,7 @@ def validate(cfg):
         elif k == "brace" and isinstance(v, dict):
             for w, t in v.items():
                 if w == "R":
-                    choice("brace.R", t, ["rec", "st8", "st10", "none"])
+                    choice("brace.R", t, ["rec", "st8", "st10", "eng", "none"])
                 elif w in WALLS:
                     choice(f"brace.{w}", t, BRACE)
                 else:
