@@ -8,7 +8,11 @@ The page has a 3D drawing, parts list, cut list, cost estimate, timber size chec
 
 ## Use the page without AI
 
-Download [`greenhouse-builder.html`](skills/greenhouse-builder/assets/greenhouse-builder.html) and open it in a web browser. Designs are saved in that browser only.
+**[Open the greenhouse builder](https://scottm70.github.io/greenhouse-builder/)** in your browser. Nothing to install.
+
+To keep your own copy, download [`greenhouse-builder.html`](skills/greenhouse-builder/assets/greenhouse-builder.html) and open it in a web browser. Designs are saved in that browser only.
+
+The website is served from `docs/index.html`, a copy of that file. When you change one, update the other.
 
 ## Use it as a skill
 
