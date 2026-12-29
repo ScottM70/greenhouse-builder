@@ -123,6 +123,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--red);margin:0;displa
 #tabs button{flex:none;border:0;border-radius:8px 8px 0 0;background:none;font-weight:500}
 #tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}#tabs button:focus-visible{outline-offset:-4px}
 [role=tabpanel]{padding-block:28px 48px;min-height:340px}
+#bk{position:sticky;bottom:76px;margin-top:14px;background:var(--ink);color:var(--bg);border-color:var(--bg);z-index:1}
 #costs{display:grid;gap:10px;margin-top:20px}
 .bar{width:100%;border:0;padding:4px 8px;margin-inline:-8px;width:calc(100% + 16px);text-align:left;display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em .6em;gap:12px;align-items:center}
 .bar:hover{background:var(--soft)}.bar>span:first-child{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}tr.g{scroll-margin-top:12px}tr.g:focus{outline:0}tr.g:focus td{background:var(--soft)}
@@ -149,7 +150,7 @@ td small{display:block;color:var(--mute);font-size:14px}tr.g td{font-weight:600;
 <div id="tabw"><button id="tl" class="ta" aria-label="Scroll tabs left" hidden>‹</button><div id="tabs" role="tablist" aria-label="Design details"><button role="tab" id="t-cost" aria-controls="cost">Where the money goes</button><button role="tab" id="t-buy" aria-controls="buy">Parts to buy</button><button role="tab" id="t-cut" aria-controls="cut">Cut list</button><button role="tab" id="t-site" aria-controls="site">Wind and standards</button><button role="tab" id="t-photo" aria-controls="photo">Your photo</button><button role="tab" id="t-mine" aria-controls="mine">Saved designs</button><button role="tab" id="t-price" aria-controls="price">Prices</button></div><button id="tr" class="ta" aria-label="Scroll tabs right" hidden>›</button></div>
 <div role="tabpanel" id="cost" aria-labelledby="t-cost"><h2>Where the money goes</h2><p style="margin-top:8px;color:var(--mute)">Choose a category to see its parts.</p><div id="costs"></div></div>
 <div role="tabpanel" id="buy" aria-labelledby="t-buy"><div class="head"><h2>Parts to buy</h2><button class="copy">Copy lists</button></div>
- <table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Cost</th></tr></thead><tbody id="parts"></tbody></table></div>
+ <table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Cost</th></tr></thead><tbody id="parts"></tbody></table><button id="bk" hidden>‹ Back to categories</button></div>
 <div role="tabpanel" id="cut" aria-labelledby="t-cut"><div class="head"><h2>Cut list</h2><button class="copy">Copy lists</button></div>
  <table><thead><tr><th>Part</th><th class="r">Qty</th><th class="r">Cut length</th></tr></thead><tbody id="cuts"></tbody></table></div>
 <div role="tabpanel" id="site" aria-labelledby="t-site"><div class="two"><div><h2 style="margin-bottom:16px">Wind class for your site</h2>
@@ -440,12 +441,19 @@ function okS(o){const r=DEF();if(!o||typeof o!=='object')return r;
  if(o.site&&typeof o.site==='object'){for(const k of['st','rg','tc','sh','sl','hp'])if([...$(k).options].some(x=>x.value===o.site[k]))r.site[k]=o.site[k];r.site.on=!!o.site.on}
  return r}
 function load(o){if(!o)return;S=okS(o.S);for(const k in PR)if(o.price&&Number.isFinite(o.price[k])&&o.price[k]>=0)price[k]=o.price[k];if(Array.isArray(o.saved))saved=o.saved.map(d=>({name:String(d.name),S:okS(d.S)}));if(o.ui){for(const k of['th','vh'])if(Number.isFinite(o.ui[k]))ui[k]=o.ui[k]}if(o.name)$('name').value=o.name;if(Number.isFinite(o.yaw))yaw=o.yaw;if(Number.isFinite(o.tilt))tilt=o.tilt;if(o.tab&&$('t-'+o.tab))tab=o.tab}
-const TB=[...$('tabs').children],pick=(k,f)=>{tab=k;TB.forEach(b=>{const s=b.id==='t-'+k;b.setAttribute('aria-selected',s);b.tabIndex=s?0:-1;$(b.id.slice(2)).hidden=!s;if(s&&f)b.focus({preventScroll:true});if(s){const t=$('tabs'),x=b.offsetLeft-t.offsetLeft;if(x<t.scrollLeft||x+b.offsetWidth>t.scrollLeft+t.clientWidth)t.scrollTo({left:x-(t.clientWidth-b.offsetWidth)/2})}});if(k==='photo')drawPhoto()};
+let linked='';const TB=[...$('tabs').children],pick=(k,f)=>{tab=k;if(k!=='buy')setTimeout(()=>{if(tab!=='buy')linked=''});$('bk').hidden=k!=='buy'||!linked;TB.forEach(b=>{const s=b.id==='t-'+k;b.setAttribute('aria-selected',s);b.tabIndex=s?0:-1;$(b.id.slice(2)).hidden=!s;if(s&&f)b.focus({preventScroll:true});if(s){const t=$('tabs'),x=b.offsetLeft-t.offsetLeft;if(x<t.scrollLeft||x+b.offsetWidth>t.scrollLeft+t.clientWidth)t.scrollTo({left:x-(t.clientWidth-b.offsetWidth)/2})}});if(k==='photo')drawPhoto()};
 // Arrows show only when the tabs do not all fit
 const tb=$('tabs'),arrows=()=>{const more=tb.parentElement.clientWidth<[...tb.children].reduce((t,b)=>t+b.offsetWidth+4,-4);$('tl').hidden=$('tr').hidden=!more;$('tl').disabled=tb.scrollLeft<2;$('tr').disabled=tb.scrollLeft>tb.scrollWidth-tb.clientWidth-2},slide=x=>tb.scrollTo({left:x,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 $('tl').onclick=()=>slide(tb.scrollLeft-tb.clientWidth*.75);$('tr').onclick=()=>slide(tb.scrollLeft+tb.clientWidth*.75);tb.addEventListener('scroll',arrows,{passive:true});const tabro=new ResizeObserver(arrows);tabro.observe(tb.parentElement);document.fonts?.ready.then(arrows);
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.id.slice(2))};
-$('costs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick('buy');const t=$('g-'+b.dataset.g);t.focus({preventScroll:true});t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+// Category links use the page address, so the browser's Back returns to the categories
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+const openParts=g=>{const t=$('g-'+g);if(!t)return;linked=g;pick('buy');t.focus({preventScroll:true});t.scrollIntoView({behavior:calm(),block:'start'})};
+const toCosts=()=>{const g=linked;pick('cost');requestAnimationFrame(()=>{const b=document.querySelector(`#costs [data-g="${g}"]`);$('tabw').scrollIntoView({block:'start'});b?.focus({preventScroll:true})})};
+const hashGroup=()=>GR.find(g=>location.hash==='#parts-'+g.toLowerCase());
+$('costs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h='#parts-'+b.dataset.g.toLowerCase();if(location.hash===h)openParts(b.dataset.g);else location.hash=h};
+$('bk').onclick=()=>{if(hashGroup()&&history.length>1){const t=setTimeout(toCosts,400);addEventListener('hashchange',()=>clearTimeout(t),{once:true});history.back()}else toCosts()};
+addEventListener('hashchange',()=>{const g=hashGroup();if(g)openParts(g);else if(linked&&tab==='buy')toCosts()});
 $('tabs').onkeydown=e=>{const i=TB.findIndex(b=>b.id==='t-'+tab),n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:TB.length-1}[e.key];if(n!==undefined){e.preventDefault();pick(TB[(n+TB.length)%TB.length].id.slice(2),1)}};
 const opts=o=>Object.entries(o).map(([k,v])=>`<option value="${k}">${Array.isArray(v)?v[0]:v}</option>`).join('');
 $('roof').innerHTML=$('wall').innerHTML=opts(CL);for(const k of['roof','wall']){const g=$(k+'c'),set=i=>{S[k+SF[S[k]]]=i;show()};g.onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.c)};
@@ -517,6 +525,6 @@ const setH=h=>{const lo=mob.matches?180:380;ui[mob.matches?'vh':'th']=Math.round
 let gr=null;grip.onpointerdown=e=>{gr=[e.clientY+scrollY,cur()];try{grip.setPointerCapture(e.pointerId)}catch{}};grip.onpointermove=e=>{if(gr)setH(gr[1]+e.clientY+scrollY-gr[0])};grip.onpointerup=grip.onpointercancel=()=>{if(gr){gr=null;store()}};
 grip.ondblclick=()=>{delete ui.th;delete ui.vh;size();store()};grip.onkeydown=e=>{const d={ArrowUp:-30,ArrowDown:30}[e.key];if(d){e.preventDefault();setH(cur()+d);store()}};mob.addEventListener('change',size);
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,price,saved,ui,yaw,tilt,tab,name:$('name').value}));
-start();if(hot?.ready)hot.ready(start);
+start();if(hashGroup())openParts(hashGroup());if(hot?.ready)hot.ready(start);
 }
 </script></body></html>
