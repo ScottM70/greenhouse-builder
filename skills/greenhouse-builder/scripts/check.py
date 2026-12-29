@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Open a built page in a headless browser, confirm it works, and print its results.
+Exit codes: 0 passed, 1 failed, 2 skipped because no browser is available."""
+import argparse, json, sys
+from pathlib import Path
+
+ap = argparse.ArgumentParser(description=__doc__)
+ap.add_argument("page")
+ap.add_argument("--config")
+a = ap.parse_args()
+page_path = Path(a.page).resolve()
+if not page_path.is_file():
+    sys.exit(f"FAILED: no file at {page_path}")
+cfg = json.loads(Path(a.config).read_text(encoding="utf-8")) if a.config else {}
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:
+    print("SKIPPED: Playwright is not installed, so the page was not tested in a browser")
+    sys.exit(2)
+
+fail = []
+
+
+def compare(want, got, path):
+    if isinstance(want, dict):
+        for k, v in want.items():
+            compare(v, got.get(k) if isinstance(got, dict) else None, f"{path}.{k}")
+    elif want != got:
+        fail.append(f"{path}: wanted {want!r}, page has {got!r}")
+
+
+with sync_playwright() as p:
+    try:
+        b = p.chromium.launch()
+    except Exception:
+        try:
+            b = p.chromium.launch(channel="chrome")
+        except Exception as e:
+            print(f"SKIPPED: no browser could start, so the page was not tested: {str(e).splitlines()[0]}")
+            sys.exit(2)
+    pg = b.new_page(viewport={"width": 1280, "height": 900})
+    pg.on("pageerror", lambda e: fail.append(f"script error: {e}"))
+    pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("file:", "data:", "blob:")) else r.abort())
+    pg.goto(page_path.as_uri(), wait_until="domcontentloaded")
+    pg.wait_for_timeout(300)
+    text = lambda s: " ".join((pg.locator(s).text_content() or "").split())
+    state = pg.evaluate("""()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('ghb1'));
+        return k?JSON.parse(localStorage.getItem(k)):null}""")
+    if not state:
+        fail.append("the page did not start")
+    else:
+        compare(cfg.get("design", {}), state["S"], "design")
+        compare(cfg.get("prices", {}), state["price"], "prices")
+    for sel, what in [("#view polygon", "3D drawing"), ("#parts tr", "parts list"), ("#cuts tr", "cut list")]:
+        if not pg.locator(sel).count():
+            fail.append(f"{what} is empty")
+    if any(x in pg.locator("body").inner_text() for x in ("NaN", "undefined", "Infinity")):
+        fail.append("the page shows a broken number")
+    for t in ("cost", "buy", "cut", "site", "photo", "mine", "price"):
+        pg.click(f"#t-{t}")
+        if not pg.locator(f"#{t}").is_visible():
+            fail.append(f"tab {t} did not open")
+    html = pg.content()
+    for s, what in [("MIT License", "MIT licence"), ("not affiliated with or endorsed by", "trademark notice"),
+                    ("What this tool does not prove", "safety section")]:
+        if s not in html:
+            fail.append(f"{what} is missing")
+    print("Size:", text("#size"))
+    print("Cost:", text("#total"))
+    pg.click("#t-site")
+    print("Wind:", " ".join(pg.locator("#wc").inner_text().split()))
+    warn = ["TIMBER: " + " ".join(x.split()) for x in pg.locator("#alarm li").all_text_contents()]
+    warn += [" ".join(x.split()) for x in pg.locator("#note .bad").all_text_contents()]
+    print("Warnings:" if warn else "Warnings: none")
+    for w in warn:
+        print("-", w)
+    before = text("#size")
+    pg.evaluate("()=>{const e=document.getElementById('L');e.value=e.value>7?4:9;e.dispatchEvent(new Event('input',{bubbles:true}))}")
+    if text("#size") == before:
+        fail.append("the length slider does nothing")
+    b.close()
+if fail:
+    print("FAILED:\n- " + "\n- ".join(dict.fromkeys(fail)))
+    sys.exit(1)
+print("PASSED")

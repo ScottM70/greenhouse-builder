@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<!--
+MIT License
+
+Copyright (c) 2026 Scott Marshall
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<title>Greenhouse builder</title>
+<meta name="claude:search" content="An Australian greenhouse configurator. People choose square or angled corners, size, doors and vents on any wall, timber grade and sizes with a strength check, a rainwater tank and cladding, including Laserlite and COLORBOND colours, and drag a 3D drawing to turn it, or pinch and scroll to zoom. The top area resizes. A photo tab places the design into a picture of the person's own site. Tabs show cost, parts, cut list, an AS 4055 wind class estimate with building standards, saved designs and prices. Deep green scene with a timber frame. Also known as a product builder or kit designer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1712);--ink:light-dark(#10261c,#e9f3ea);--soft:light-dark(#e6f1df,#17291f);--line:light-dark(#bcd0b8,#345042);--mute:light-dark(#4a6154,#a9c0b0);--red:light-dark(#cf3420,#ff7a63);--deep:#0f3d2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,p{margin:0}h2{font-size:28px;line-height:1.1;font-weight:600}h3{font-size:19px;font-weight:600}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px;max-width:100%}
+input[type=range]{width:100%;height:36px;accent-color:var(--red);margin:0;display:block}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:var(--th,max(460px,calc(100vh - 170px))) auto}
+#grip{grid-row:2;grid-column:1/-1;touch-action:none;cursor:ns-resize;background:var(--ink);color:var(--bg);min-height:36px;display:flex;gap:12px;align-items:center;justify-content:center;font-size:14px;user-select:none;-webkit-user-select:none}#grip::before,#grip::after{content:'';width:44px;height:4px;border-radius:2px;background:currentColor}#grip:focus-visible{outline-offset:-5px}
+#scene{background:var(--deep);color:#eef7ea;padding:20px max(16px,4vw) 16px;overflow:auto}
+#stick{height:100%;display:flex;flex-direction:column}
+#scene h1{font-size:clamp(28px,4vw,42px);line-height:1.05;font-weight:600}
+#view{display:block;width:100%;flex:1 1 0;min-height:150px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#view:active{cursor:grabbing}#view *{pointer-events:none}
+.head2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}#zoom button{min-width:44px}
+#hint{font-size:15px;color:#cfe5d3;margin-bottom:10px}
+.turn{display:flex;gap:8px;flex-wrap:wrap}.turn button{background:#1c5540;border-color:#4d8a70;color:#fff;padding-inline:13px}
+#ctl{padding:20px max(16px,4vw) 28px;background:var(--soft);display:grid;gap:14px;align-content:start;overflow-y:auto}
+#ctl h2{font-size:21px;border-top:1px solid var(--line);padding-top:16px;margin-top:4px}
+#ctl label,.row{font-weight:500;display:flex;justify-content:space-between;gap:12px;align-items:center}
+#sizes{display:flex;gap:8px;flex-wrap:wrap}
+#ctl select{max-width:62%}
+.door{display:grid;gap:4px;padding-bottom:8px}.door .row select{max-width:none;flex:1}.door p,#tankp p{font-size:15px;color:var(--mute)}
+.tz p{font-size:15px;color:var(--mute);margin-top:4px}.tz p.no{color:var(--red);font-weight:500}.tz button{margin-top:6px}
+#alarm{background:var(--red);color:light-dark(#fff,#1d0a06);padding-block:20px}#alarm h2{font-size:24px}#alarm ul{margin:10px 0 14px;padding-left:20px}#alarm li{margin-bottom:4px}#alarm p{margin-top:10px;max-width:68ch}#flag{display:block;font-weight:600}
+#note{border-top:1px solid var(--line);padding-top:12px;font-size:15px;display:grid;gap:8px}
+#note .bad{background:var(--red);color:light-dark(#fff,#1d0a06);padding:10px 12px;border-radius:8px}
+.cn{margin-bottom:6px}.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}.sw button{padding:0;min-height:44px;border:1px solid var(--mute)}.sw [aria-checked=true]{outline:3px solid var(--red);outline-offset:1px}
+.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}.four label select{max-width:none!important}
+@media(max-width:820px){#top{grid-template-columns:minmax(0,1fr);grid-template-rows:none}#grip{grid-row:auto;min-height:44px}#stick{height:auto}#view{flex:none;height:var(--vh,300px)}#scene,#ctl{overflow:visible}}
+</style>
+<div id="top">
+ <div id="scene"><div id="stick"><div class="head2"><h1>Greenhouse builder</h1><div class="turn" id="zoom" role="group" aria-label="Zoom"><button data-z="-1" aria-label="Zoom out">−</button><button data-z="1" aria-label="Zoom in">+</button><button data-z="0">Fit</button></div></div>
+  <svg id="view" role="img" tabindex="0" aria-label="Drawing of the greenhouse you are designing. Drag or use the arrow keys to turn and tilt it. Press plus or minus to zoom, and 0 to fit."></svg>
+  <p id="hint">Drag to turn and tilt. Pinch or scroll to zoom.</p>
+  <div class="turn" id="views"><button data-y="-.6" data-e=".42">Corner</button><button data-y="0" data-e=".12">Low side</button><button data-y="3.1416" data-e=".12">High side</button><button data-y="-1.5708" data-e=".12">End A</button><button data-y="1.5708" data-e=".12">End B</button><button data-y="0" data-e="1.5">Top</button><button id="clad" aria-pressed="false">Show frame only</button></div>
+ </div></div>
+ <div id="grip" role="separator" aria-orientation="horizontal" aria-label="Resize the top area" aria-valuemin="180" aria-valuemax="1400" tabindex="0">Drag to resize</div>
+ <div id="ctl">
+  <div id="sizes" role="group" aria-label="Starting sizes"></div>
+  <label for="shape">Corners <select id="shape"><option value="R">All square</option><option value="A">One angled side</option></select></label>
+  <div><label for="L">Length <span id="oL" class="num"></span></label><input type="range" id="L" min="2.4" max="12" step="0.1"></div>
+  <div><label for="W"><span id="nW">Width</span> <span id="oW" class="num"></span></label><input type="range" id="W" min="2" max="5.4" step="0.1"></div>
+  <div id="w2"><label for="W2">Width at end B <span id="oW2" class="num"></span></label><input type="range" id="W2" min="2" max="5.4" step="0.1"></div>
+  <div><label for="H">Lowest wall height <span id="oH" class="num"></span></label><input type="range" id="H" min="2.1" max="3" step="0.05"></div>
+  <div><label for="P">Roof slope <span id="oP" class="num"></span></label><input type="range" id="P" min="5" max="12" step="1"></div>
+  <h2>Cladding</h2>
+  <label for="roof">Roof <select id="roof"></select></label>
+  <div id="roofcw" hidden><p class="cn">Roof colour: <b id="roofcn"></b></p><div class="sw" id="roofc" role="radiogroup" aria-label="Roof colour"></div></div>
+  <label for="wall">Walls <select id="wall"></select></label>
+  <div id="wallcw" hidden><p class="cn">Wall colour: <b id="wallcn"></b></p><div class="sw" id="wallc" role="radiogroup" aria-label="Wall colour"></div></div>
+  <h2>Framing timber</h2>
+  <label for="grade">Strength grade <select id="grade"><option value="10">MGP10</option><option value="12">MGP12</option></select></label>
+  <label for="treat">Treatment <select id="treat"><option value="3">H3, above ground</option><option value="4">H4, in ground</option></select></label>
+  <h3>Timber sizes</h3>
+  <div class="tz"><label for="z-raf">Rafters <select id="z-raf" data-z="raf"></select></label><p id="zs-raf"></p></div>
+  <div class="tz"><label for="z-beam">Beams <select id="z-beam" data-z="beam"></select></label><p id="zs-beam"></p></div>
+  <div class="tz"><label for="z-rb">Roof battens, laid flat <select id="z-rb" data-z="rb"></select></label><p id="zs-rb"></p></div>
+  <div class="tz"><label for="z-wb">Wall battens, laid flat <select id="z-wb" data-z="wb"></select></label><p id="zs-wb"></p></div>
+  <h2>Doors and vents</h2>
+  <div id="doors"></div><div><button id="addd">Add a door</button></div>
+  <h3>Vents on each side</h3>
+  <div class="four"><label for="VH">High side <select id="VH"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label for="VS">Low side <select id="VS"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label for="VA">End A <select id="VA"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label for="VB">End B <select id="VB"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
+  <h2>Rainwater</h2>
+  <label for="R">Collection <select id="R"><option value="0">None</option><option value="1">Gutter</option><option value="2">Gutter and diverter</option></select></label>
+  <label for="T">Tank <select id="T"></select></label>
+  <div id="tankp" class="door"><label for="TW">Tank beside <select id="TW"></select></label><input type="range" id="TP" min="0" max="12" step="0.1" aria-label="Tank position along the wall"><p id="oT"></p></div>
+  <div id="note" aria-live="polite"></div>
+ </div>
+</div>
+
+<div id="alarm" role="alert" hidden></div>
+<style>
+#tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--ink);margin-top:clamp(24px,3vw,40px)}
+#tabs button{flex:none;border:0;border-radius:8px 8px 0 0;background:none;font-weight:500}
+#tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}#tabs button:focus-visible{outline-offset:-4px}
+[role=tabpanel]{padding-block:28px 48px;min-height:340px}
+#costs{display:grid;gap:10px;margin-top:20px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 5em;gap:12px;align-items:center}
+.bar i{display:block;height:22px;background:#2f8f5b;border-radius:3px;min-width:2px}.bar b{text-align:right;font-weight:500}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute)}td.r,th.r{text-align:right;padding-right:0;white-space:nowrap}
+td small{display:block;color:var(--mute);font-size:14px}tr.g td{font-weight:600;padding-top:22px;border-bottom:2px solid var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px)}
+#site label{display:grid;gap:4px;font-weight:500;margin-bottom:12px}#site select{width:100%}
+#wc{background:var(--deep);color:#eef7ea;padding:18px 20px;border-radius:8px;margin-block:4px 20px}#wc b{display:block;font-size:44px;line-height:1.1;font-weight:600}
+#std p,#std ul{max-width:68ch;margin-top:10px}#std li{margin-bottom:6px}#std h3{margin-top:22px}a{color:inherit}
+#saved div{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-block:10px;border-top:1px solid var(--line)}#saved span{flex:1 1 180px;overflow-wrap:anywhere}
+#sf{display:flex;gap:8px;flex-wrap:wrap;margin-block:16px}
+#name{flex:1 1 200px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);font-size:16px}
+#prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px 28px;margin-block:14px}
+#prices label{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#prices input{width:100px;flex:none;min-height:44px;font-size:16px;text-align:right;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+#foot{position:fixed;inset:auto 0 0;background:var(--red);color:light-dark(#fff,#1d0a06);z-index:2}
+#foot .w{display:flex;justify-content:space-between;align-items:center;min-height:64px;gap:12px;line-height:1.25}#foot b{font-size:26px;font-weight:600;white-space:nowrap}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="w">
+<div id="tabs" role="tablist" aria-label="Design details"><button role="tab" id="t-cost" aria-controls="cost">Where the money goes</button><button role="tab" id="t-buy" aria-controls="buy">Parts to buy</button><button role="tab" id="t-cut" aria-controls="cut">Cut list</button><button role="tab" id="t-site" aria-controls="site">Wind and standards</button><button role="tab" id="t-photo" aria-controls="photo">Your photo</button><button role="tab" id="t-mine" aria-controls="mine">Saved designs</button><button role="tab" id="t-price" aria-controls="price">Prices</button></div>
+<div role="tabpanel" id="cost" aria-labelledby="t-cost"><h2>Where the money goes</h2><div id="costs"></div></div>
+<div role="tabpanel" id="buy" aria-labelledby="t-buy"><div class="head"><h2>Parts to buy</h2><button class="copy">Copy lists</button></div>
+ <table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Cost</th></tr></thead><tbody id="parts"></tbody></table></div>
+<div role="tabpanel" id="cut" aria-labelledby="t-cut"><div class="head"><h2>Cut list</h2><button class="copy">Copy lists</button></div>
+ <table><thead><tr><th>Part</th><th class="r">Qty</th><th class="r">Cut length</th></tr></thead><tbody id="cuts"></tbody></table></div>
+<div role="tabpanel" id="site" aria-labelledby="t-site"><div class="two"><div><h2 style="margin-bottom:16px">Wind class for your site</h2>
+ <div id="wc" aria-live="polite"></div>
+ <label for="st">State or territory<select id="st"><option value="">Choose</option><option>ACT</option><option>NSW</option><option>NT</option><option>QLD</option><option>SA</option><option>TAS</option><option>VIC</option><option>WA</option></select></label>
+ <label for="rg">Wind region<select id="rg"><option value="A">A: Hobart, Melbourne, Adelaide, Sydney, Canberra, Perth</option><option value="B1">B1: Brisbane, Gold Coast, Toowoomba</option><option value="B2">B2: Geraldton</option><option value="C">C: Rockhampton, Townsville, Cairns, Darwin, Broome</option><option value="D">D: Karratha, Port Hedland</option></select></label>
+ <label for="tc">Openest ground within 500 m<select id="tc"><option value="3">Suburb, 10 or more houses a hectare</option><option value="2.5">Acreage or outer suburb, scattered houses</option><option value="2">Open farmland or grassland</option><option value="1">Open water or treeless plain</option></select></label>
+ <label for="sh">Shelter around the site<select id="sh"><option value="FS">Two rows of houses on all sides</option><option value="PS">Some houses or sheds nearby</option><option value="NS">None, or very little</option></select></label>
+ <label for="sl">Steepest hill slope near the site<select id="sl"><option value="0">Flat, under 1 in 20</option><option value="1">1 in 20 to 1 in 10</option><option value="2">1 in 10 to 1 in 5</option><option value="3">1 in 5 to 1 in 3</option><option value="4">Steeper than 1 in 3</option></select></label>
+ <label for="hp" id="lhp">Where on the hill<select id="hp"><option value="0">Lower third</option><option value="1">Middle third</option><option value="2">Top third, hill up to 10 m high</option><option value="3">Top third, hill 10 to 30 m high</option><option value="4">Top third, hill over 30 m high</option></select></label>
+ </div><div id="std"><h2>Rules and standards</h2><div id="rules"></div>
+ <h3>What this tool does not prove</h3><p>It is a planning estimate, not a compliance certificate. Timber sizes get a simplified check. Posts, footings, bracing, tie-downs and connections are simple rules that have not been engineered. A middle beam is added when rafters would span more than 3.2 m, a limit taken from one plan for class N4.</p><p>A greenhouse is usually Class 10a, but farm buildings can be classed differently. Have a building surveyor or certifier confirm the class, wind rating and approvals, and an engineer check the frame.</p></div></div></div>
+<style>
+#photo .cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;margin-top:16px}
+#stage{display:block;width:100%;height:auto;max-height:78vh;background:var(--deep);border-radius:8px;touch-action:none;cursor:move;user-select:none;-webkit-user-select:none}#stage *{pointer-events:none}
+#pc{display:grid;gap:10px;align-content:start}#pc label{font-weight:500;display:flex;justify-content:space-between;gap:12px}#pc .chk{justify-content:flex-start;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--red)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#pf{position:absolute;width:1px;height:1px;opacity:0}label.pick{display:inline-flex!important;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--red);color:light-dark(#fff,#1d0a06);cursor:pointer}#pf:focus-visible+label{outline:3px solid var(--ink);outline-offset:2px}
+#pout img{display:block;max-width:100%;border-radius:8px;margin-top:10px}
+@media(max-width:820px){#photo .cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div role="tabpanel" id="photo" aria-labelledby="t-photo"><h2>See it in your photo</h2><div class="cols"><div>
+ <svg id="stage" tabindex="0" role="img" aria-label="Your greenhouse placed in a photo. Drag to move it, or use the arrow keys."><image id="pimg"/><g id="pg"></g></svg>
+ <p id="pmsg" role="status" style="margin-top:8px">Example scene. Add your own photo to replace it.</p><div id="pout"></div></div>
+ <div id="pc"><div class="btns"><input type="file" id="pf" accept="image/*"><label class="pick" for="pf">Choose a photo</label><button id="psave">Save picture</button></div>
+ <p>Your photo stays on this device. It is not saved, so save the picture before you leave.</p>
+ <div class="btns" role="group" aria-label="What dragging does"><button id="pmove" aria-pressed="true">Drag to move</button><button id="pturn" aria-pressed="false">Drag to turn</button></div>
+ <div><label for="pspan">Photo width at the greenhouse <span id="opspan" class="num"></span></label><input type="range" id="pspan" min="4" max="50" step="0.1"></div>
+ <div><label for="pyaw">Turn <span id="opyaw" class="num"></span></label><input type="range" id="pyaw" min="-180" max="180" step="1"></div>
+ <div><label for="ptilt">Camera looking down <span id="optilt" class="num"></span></label><input type="range" id="ptilt" min="0" max="60" step="1"></div>
+ <div><label for="pdist">Camera distance <span id="opdist" class="num"></span></label><input type="range" id="pdist" min="5" max="60" step="0.5"></div>
+ <div><label for="proll">Straighten <span id="oproll" class="num"></span></label><input type="range" id="proll" min="-15" max="15" step="0.5"></div>
+ <div><label for="psun">Shadow direction <span id="opsun" class="num"></span></label><input type="range" id="psun" min="-180" max="180" step="5"></div>
+ <label class="chk"><input type="checkbox" id="pman"> Show a 1.8 m person for scale</label>
+ <button id="preset">Reset position</button>
+ <p>Set the size with something you know, such as a fence panel or door. This is a visual guide, not a measured view.</p></div></div></div>
+<div role="tabpanel" id="mine" aria-labelledby="t-mine"><h2>Saved designs</h2><form id="sf"><input id="name" aria-label="Design name" placeholder="Name this design" maxlength="60"><button>Save design</button></form><div id="saved"></div><p id="msg" role="status"></p></div>
+<div role="tabpanel" id="price" aria-labelledby="t-price"><div class="head"><h2>Prices</h2><button id="reset">Reset prices</button></div><p>Australian dollars. Most are estimates, so check them with a supplier. Delivery, tools, labour and site work are not included.</p><div id="prices"></div></div>
+</div>
+<p class="w" style="font-size:14px;color:var(--mute);padding-block:16px">COLORBOND and Laserlite are trademarks of their respective owners. This tool is not affiliated with or endorsed by them.</p>
+<div id="foot"><div class="w"><span><span id="size"></span><span id="flag"></span></span><b id="total" class="num"></b></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Claddings: name, cover width in metres, colour, opacity
+const CL={ice:['Polycarbonate, diffused ice',.762,'#e9fbff',.42],clear:['Polycarbonate, clear',.762,'#bfe9f5',.2],ll2:['Laserlite 2000',.76,'#dff1f5',.2],ll3:['Laserlite 3000, heat reducing',.76,'#e6eceb',.6],twin:['Twin-wall polycarbonate',1,'#f4f7ea',.55],steel:['COLORBOND corrugated steel',.762,'#304C3C',1],film:['Greenhouse film',1,'#ffffff',.3]};
+// COLORBOND steel core colours, light to dark, from BlueScope's published screen values
+const CB=Object.fromEntries('Dover White F9FBF1,Surfmist E4E2D5,Classic Cream E9DCB8,Southerly D2D1CB,Paperbark CABFA4,Evening Haze C5C2AA,Shale Grey BDBFBA,Dune B1ADA3,Bluegum 969799,Windspray 888B8A,Gully 857E73,Wallaby 7F7C78,Pale Eucalypt 7C846A,Basalt 6D6C6E,Jasper 6C6153,Woodland Grey 4B4C46,Ironstone 3E434C,Deep Ocean 364152,Cottage Green 304C3C,Manor Red 5E1D0E,Monument 323233,Night Sky 000000'.split(',').map(x=>[x.slice(0,-7).toLowerCase().replace(' ','-'),[x.slice(0,-7),'#'+x.slice(-6)]]));
+// Laserlite: name, screen colour (approximate), opacity, light let through %, heat cut %
+const LL2={clear:['Clear','#dff1f5',.2,93,0],opal:['Opal','#f4f6f2',.6,49,52],cream:['Cream','#efe0b4',.65,43,62],bronze:['Bronze Tint','#8a6844',.6,38,33],grey:['Grey Tint','#5b6266',.72,19,0]},LL3={frost:['Frost','#dfe7e6',.6,47,63],platinum:['Platinum','#a3a8a7',.8,18,69],gunmetal:['Gun Metal','#54595c',.84,16,66]};
+// Colour sets by cladding, and the letter each choice is stored under
+const SETS={steel:CB,ll2:LL2,ll3:LL3},SF={steel:'c',ll2:'l',ll3:'h'},shade=(s,w)=>SETS[s[w]]?.[s[w+SF[s[w]]]];
+const TANK={t2:['2,000 L slimline',2.21,.71,2.15,2000],t3:['3,000 L slimline',2.73,.84,1.95,3000],t5:['5,000 L slimline',2.9,1.17,1.92,5000]};
+const WALL={A:'End A',B:'End B',H:'High side',S:'Low side'};
+// Framing timber prices by size: MGP10 H3, MGP12 H3, MGP10 H4, MGP12 H4
+const TP={},GRD={'103':0,'123':1,'104':2,'124':3};
+for(const [k,z,v] of[['t140','140x45',[12.83,26.7,23.69,37.6]],['t90','90x45',[8,17.2,16.4,25.6]],['t70','70x45',[6,13.4,12.3,19.7]],['t35','70x35',[5,10.4,10,15.4]],...[['t120','120x45',5400],['t190','190x45',8550],['t240','240x45',10800],['t290','290x45',13050]].map(([k,z,a])=>[k,z,[12.83,26.7,23.69,37.6].map(v=>Math.round(v*a/63)/100)]),['t9035','90x35',[6.4,13.4,12.9,19.8]]])for(const g in GRD)TP[k+(g==='103'?'':'_'+g)]=[`Timber ${z} MGP${g.slice(0,2)} H${g[2]}`,'m',v[GRD[g]]];
+const SZ={raf:['90x45','120x45','140x45','190x45','240x45','290x45'],rb:['70x35','90x35','70x45','90x45'],wb:['70x45','90x45','120x45','140x45','190x45']};SZ.beam=SZ.raf;
+const ZN={raf:'Rafters',beam:'Beams',rb:'Roof battens',wb:'Wall battens'},TR=/^t(120|140|190|240|290|9035|90|70|35)(_|$)/,zk=z=>z==='70x35'?'t35':z==='90x35'?'t9035':'t'+z.split('x')[0];
+const tk=(k,s)=>k+(s.grade+s.treat==='103'?'':'_'+s.grade+s.treat);
+const PR={p130:['Post, 130 mm','m',15],p80:['Post, 80 mm','m',8],conc:['Concrete, 20 kg bag','each',9],...TP,ice:[CL.ice[0],'m',14.53],clear:[CL.clear[0],'m',14.53],ll2:['Laserlite 2000 polycarbonate','m',17.9],ll3:['Laserlite 3000 polycarbonate','m',19.95],twin:[CL.twin[0],'m',38],steel:[CL.steel[0],'m',21.25],film:[CL.film[0],'m',5],hinge:['Door hinge','each',6],latch:['Latch and handle set','each',30],vent:['Vent opener set','each',65],rs:['Roofing screw','each',.3],bs:['Batten screw','each',.7],cb:['Coach bolt','each',3],tie:['Rafter tie-down','each',2],nail:['Framing fixings, box','each',30],gut:['Gutter','m',10],fit:['Gutter fittings set','each',40],brk:['Gutter bracket','each',4],down:['Downpipe set','each',35],leaf:['Leaf screen','each',40],flush:['First flush kit','each',60],pipe:['Diverter pipe','m',20],t2:['Tank, 2,000 L slimline','each',1310],t3:['Tank, 3,000 L slimline','each',1445],t5:['Tank, 5,000 L slimline','each',2045],pad:['Tank base','each',150],tkfit:['Tank connection and overflow','each',60]};
+const base=()=>Object.fromEntries(Object.entries(PR).map(([k,v])=>[k,v[2]]));
+const DEF=()=>({shape:'R',L:6,W:3,W2:2,H:2.4,P:5,V:{H:2,S:0,A:0,B:0},R:2,grade:'10',treat:'3',sz:{raf:'140x45',beam:'140x45',rb:'70x45',wb:'90x45'},roof:'ice',wall:'ice',roofc:'cottage-green',wallc:'cottage-green',roofl:'clear',walll:'clear',roofh:'frost',wallh:'frost',doors:[{w:'A',p:0},{w:'B',p:0}],T:'',TW:'S',TP:1.5,site:{on:false,st:'',rg:'A',tc:'2.5',sh:'NS',sl:'0',hp:'0'}});
+let S=DEF(),price=base(),yaw=-.6,tilt=.42,frame=false,saved=[],tab='cost',ui={},zm=1,pan=[0,0],vb=[1,1];
+const STOCK=[1.8,2.4,3,3.6,4.2,4.8,5.4,6],stock=l=>STOCK.find(s=>s>=l-1e-6)??Math.ceil(l*10)/10;
+const up=x=>Math.ceil(x-1e-9),m=x=>x.toFixed(2)+' m',m1=x=>x.toFixed(1)+' m',money=x=>'$'+x.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2}),whole=x=>Math.round(x).toLocaleString('en-AU');
+// Cut a long member into pieces that always join on a support.
+function pack(pts,over=0){const n=pts.length,b=[{t:0,p:[]}];
+ for(let i=1;i<n;i++){b[i]=null;for(let j=i-1;j>=0;j--){const l=pts[i]-pts[j]+(j?0:over)+(i===n-1?over:0);if(l>4.75&&j<i-1)break;const t=b[j].t+stock(l+.05)+.01;if(!b[i]||t<b[i].t-1e-9)b[i]={t,p:[...b[j].p,l]}}}
+ return b[n-1].p}
+// Wind class to the AS 4055 method. Checked against the published Region A table and Region B, TC3.
+function wind(o){
+ const top=[['T0','T0','T0','T0','T0'],['T0','T1','T1','T1','T2'],['T0','T1','T2','T2','T3'],['T0','T2','T2','T3','T4'],['T0','T2','T3','T4','T5']][+o.sl][+o.hp],n=+top[1];
+ let sh=o.sh;if(sh==='FS'&&n>2)sh='PS';if(sh==='PS'&&n>3)sh='NS';
+ if(o.rg==='C'||o.rg==='D')return{cls:'Cyclonic',top,sh,ok:false,cy:true};
+ const v=(o.rg==='A'?41:51.9)*{1:1.03,2:.94,2.5:.88,3:.83}[o.tc]*{FS:.85,PS:.95,NS:1}[sh]*[1,1.1,1.2,1.3,1.42,1.57][n];
+ const c=[['N1',34],['N2',40],['N3',50],['N4',61],['N5',74],['N6',86]].find(x=>v<=x[1]*(x[1]===34?1.015:1.0235));
+ return{cls:c?c[0]:'Over N6',sp:c?.[1],top,sh,ok:!!c&&c[1]<=61}}
+// Simplified member check to the AS 1720.1 method: design strength against wind, a person on the roof, and sag.
+// Strengths are published MGP values. Damp air is allowed for with a 15% strength cut. Doors and vents are taken as shut.
+function timber(s,wd,g){
+ if(!wd.sp)return Object.keys(g).map(id=>({id,size:s.sz[id],span:g[id][0],u:null}));
+ const q=.0006*wd.sp**2,qs=.0006*{34:26,40:26,50:32,61:39,74:47,86:55}[wd.sp]**2,sheet=({steel:.05,twin:.03,film:.01}[s.roof]||.02);
+ const use=(id,z,gr)=>{const [a,b]=z.split('x').map(Number),flat=id==='rb'||id==='wb',d=flat?b:a,t=flat?a:b,n=a<=140?0:a<=190?1:a<=240?2:3,fb=(gr==='12'?[28,25,24,22]:[17,16,15,14])[n],fs=gr==='12'?3:2.6,E=gr==='12'?12700:10000,phi=id==='beam'?.85:.95;
+  const x=flat?0:14.71*(E/fb)**-.48*1.088*2.25*d/t,k12=x<=10?1:x<=20?1.5-.05*x:200/x**2,I=t*d**3/12,[L,sp,rs]=g[id],o=[];
+  const str=(why,M,V,k1)=>o.push([M*1e6/(phi*k1*.85*k12*fb*t*d*d/6),why],[V*1e3/(phi*k1*.85*fs*t*d*2/3),why]),sagU=(why,w,lim,f=1)=>o.push([f*5*w*(L*1000)**4/(384*E*I)/(L*1000/lim),why]),sagP=(P,f)=>o.push([f*P*1e3*(L*1000)**3/(48*E*I)/(L*1000/200),'sag under a person']);
+  const m=w=>Math.max(w*L*L/8,rs?w*rs*L/4:0),v=w=>w*L/2+(rs?w*rs/2:0),wt=5.5*a*b/1e6;
+  if(id==='wb'){const w=1.2*q*sp;str('wind',m(w),v(w),1);sagU('sag in wind',1.2*qs*sp,150)}
+  else{const net=id==='rb'?2:1.1,G=(sheet+(id==='rb'?0:.05))*sp+wt,up=net*q*sp-.9*sheet*sp,P=id==='rb'?1.1:1.4,Q=Math.max(.25,1.8/(sp*L)+.12)*sp;
+   str('wind uplift',m(up),v(up),1);str('a person on the roof',m(1.2*G)+1.5*P*L*(id==='rb'?.2:.25),v(1.2*G)+1.5*P,.97);if(id!=='rb')str('roof loading',m(1.2*G+1.5*Q),v(1.2*G+1.5*Q),.97);
+   sagU('sag in wind',net*qs*sp,150);sagP(P,id==='rb'?.6:1);sagU('long-term sag',G,300,3)}
+  return o.sort((p,q)=>q[0]-p[0])[0]};
+ return Object.keys(g).map(id=>{const [u,why]=use(id,s.sz[id],s.grade),area=z=>z.split('x').reduce((p,n)=>p*n,1),big=[...SZ[id]].sort((p,q)=>area(p)-area(q));
+  return{id,size:s.sz[id],span:g[id][0],u,why,rec:u>1?big.find(z=>use(id,z,s.grade)[0]<=1)||null:null,up12:u>1&&s.grade==='10'&&use(id,s.sz[id],'12')[0]<=1}})}
+function calc(s,pr){
+ const {L,W,H,R}=s,Wb=s.shape==='A'?s.W2:W,wx=Math.max(W,Wb),wn=Math.min(W,Wb),a=s.P*Math.PI/180,ta=Math.tan(a),ca=Math.cos(a);
+ const w=x=>W+(Wb-W)*x/L,top=H+wx*ta,z=y=>top-y*ta,Ls=Math.hypot(L,Wb-W),bays=up(Ls/1.5),ix=[...Array(bays+1).keys()],xs=ix.map(i=>i*L/bays),lp=ix.map(i=>i*Ls/bays);
+ const wd=wind(s.site),items=[],cuts=[],warn=[];
+ const add=(g,n,key,q,len,note)=>{if(!q)return;if(TR.test(key))key=tk(key,s);const o=items.find(i=>i.n===n&&i.len===len&&i.key===key);if(o)o.q+=q;else items.push({g,n,key,q,len,note})};
+ const cut=(n,size,q,l)=>{if(!q)return;l=Math.round(l*100)/100;const o=cuts.find(c=>c.n===n&&c.size===size&&c.l===l);if(o)o.q+=q;else cuts.push({n,size,q,l})};
+ const long=(g,n,key,size,pts,over,copies=1)=>pack(pts,over).forEach(l=>{add(g,n,key,copies,stock(l+.05));cut(n,size,copies,l)});
+ let holes=0;const post=(n,key,h)=>{holes++;add('Frame',key==='p130'?'Posts, 130 mm':'Posts, 80 mm',key,1,stock(h+.75));cut(n,(key==='p130'?'130':'80')+' mm round, above ground',1,h)};
+ const big=ix.map(i=>i%2===0||i===bays);
+ let mid=[];if(wx/ca>3.2){const ord=W>=Wb?ix:[...ix].reverse();for(const i of ord){mid.push(i);if(w(xs[i])/ca<=3.2)break}mid.sort((p,q)=>p-q)}
+ ix.forEach(i=>{const k=big[i]?'p130':'p80';post('High side post',k,top-.14);post('Low side post',k,z(w(xs[i]))-.14)});mid.forEach(i=>post('Middle post','p80',z(w(xs[i])/2)-.14));
+ const walls={H:{len:L,posts:[...xs],h:()=>top},S:{len:Ls,posts:[...lp],h:p=>z(w(p*L/Ls))},A:{len:W,posts:mid.includes(0)?[0,W/2,W]:[0,W],h:z},B:{len:Wb,posts:mid.includes(bays)?[0,Wb/2,Wb]:[0,Wb],h:z}};
+ for(const k in walls)walls[k].doors=[];
+ // Put each door at the nearest spot that clears posts and other doors.
+ const doors=s.doors.map(d=>{const q=walls[d.w];let best=null;for(let p=0;p<=q.len-.7+1e-9;p=Math.round((p+.05)*100)/100){if(q.posts.some(x=>x>p+.04&&x<p+.66)||q.doors.some(o=>p<o.p+.75&&p>o.p-.75))continue;if(best===null||Math.abs(p-d.p)<Math.abs(best-d.p)-1e-9)best=p}
+  if(best===null)return{w:d.w,p:null};const o={w:d.w,p:best,moved:Math.abs(best-Math.min(d.p,q.len-.7))>.06,h:Math.min(2,q.h(best+.7)-.2)};q.doors.push(o);return o});
+ const nd=doors.filter(d=>d.p!==null).length,extra=[];
+ for(const k in walls){const q=walls[k];for(const d of q.doors)for(const e of[d.p,d.p+.7])if(!q.posts.some(x=>Math.abs(x-e)<.08)){q.posts.push(e);extra.push([k,e]);post('Door post','p80',q.h(e)-(k==='A'||k==='B'?0:.14))}
+  q.posts.sort((p,r)=>p-r);if(k==='A'||k==='B')for(let i=1;i<q.posts.length;i++)if(q.posts[i]-q.posts[i-1]>1.65){const e=(q.posts[i]+q.posts[i-1])/2;q.posts.splice(i,0,e);extra.push([k,e]);post('End wall post','p80',q.h(e))}}
+ const vents=[];for(const k in walls){const q=walls[k],n=s.V[k];let got=0;for(let i=0;i<n;i++){const want=(i+.5)*q.len/n-.4;let best=null;for(let p=.05;p<=q.len-.85+1e-9;p+=.05){if(q.posts.some(x=>x>p+.04&&x<p+.76)||q.doors.some(d=>p<d.p+.75&&p+.8>d.p-.05)||vents.some(o=>o.w===k&&Math.abs(o.p-p)<.85))continue;if(best===null||Math.abs(p-want)<Math.abs(best-want))best=p}if(best!==null){vents.push({w:k,p:best,h:Math.min(q.h(best),q.h(best+.8))-.2});got++}}
+  if(got<n)warn.push(`Only ${got} of ${n} vents fit on ${k==='A'||k==='B'?WALL[k]:'the '+WALL[k].toLowerCase()} between the posts and doors.`);add('Vents','Vent rail','t90',up(got/2),3)}
+ const V=vents.length;
+ add('Frame','Post concrete','conc',holes*3,null,'3 bags a hole');
+ long('Frame','Beams',zk(s.sz.beam),s.sz.beam,xs,0);long('Frame','Beams',zk(s.sz.beam),s.sz.beam,lp,0);if(mid.length>1){const f=Math.hypot(L,(Wb-W)/2)/bays;long('Frame','Beams',zk(s.sz.beam),s.sz.beam,mid.map(i=>(i-mid[0])*f),0)}
+ const rb=up(L/.9),rx=[...Array(rb+1).keys()].map(i=>i*L/rb);rx.forEach(x=>{const l=w(x)/ca+.3;add('Roof','Rafters',zk(s.sz.raf),1,stock(l));cut('Rafter',s.sz.raf,1,l)});
+ const sp=wd.cls==='N1'||wd.cls==='N2'||wd.cls==='N3'?.75:.6,rows=[];
+ if(wx-wn<.01){const n=up(W/ca/sp);for(let i=0;i<=n;i++)rows.push({y:W*i/n,x0:0,x1:L});long('Roof','Roof battens',zk(s.sz.rb),s.sz.rb,rx,.2,n+1)}
+ else{const n=up(wx/ca/sp);for(let i=0;i<n;i++){const y=wx*i/n,ext=y<=wn?L:L*(wx-y)/(wx-wn);if(ext<.5)continue;const f=W>=Wb;rows.push({y,x0:f?0:L-ext,x1:f?ext:L});const pts=rx.filter(x=>x<ext-.05);pts.push(ext);long('Roof','Roof battens',zk(s.sz.rb),s.sz.rb,pts,ext>L-.01?.2:.1)}rows.push({edge:1});long('Roof','Roof batten, angled edge',zk(s.sz.rb),s.sz.rb,rx.map(x=>x*Ls/L),.2)}
+ const nr=h=>up(h);let cross=0,wspan=0,wgap=0;
+ for(const k in walls){const q=walls[k],r=nr(Math.max(q.h(0),q.h(q.len))),ds=[...q.doors].sort((p,o)=>p.p-o.p);let from=0;
+  for(const [e,nx] of[...ds.map(d=>[d.p,d.p+.7]),[q.len,0]]){const pts=q.posts.filter(x=>x>=from-.09&&x<=e+.09);if(pts.length>1&&e-from>.15){long('Walls','Wall battens',zk(s.sz.wb),s.sz.wb,pts.map(x=>x-pts[0]),0,r);cross+=pts.length*r;wgap=Math.max(wgap,Math.max(q.h(0),q.h(q.len))/r);for(let i=1;i<pts.length;i++)wspan=Math.max(wspan,pts[i]-pts[i-1])}from=nx}}
+ const br=2*up(L/6)+2;add('Walls','Wall braces','t90',br,3,'Cut ends to fit');cut('Wall brace','90x45, cut to fit',br,2.8);
+ const tint=n=>{const c=shade(s,n[0]==='R'?'roof':'wall');return c?', '+c[0]:''};
+ const strips=(n,k,len,f,o)=>{const c=CL[k][1],q=up((len+2*o)/c);for(let i=0;i<q;i++){const t=x=>Math.max(0,Math.min(len,x)),x0=t(-o+i*c),x1=t(-o+i*c+c);add('Cladding',n,k,1,stock(Math.max(f(x0),f(x1))),Math.round(c*1000)+' mm cover'+tint(n,k))}};
+ strips('Roof cladding',s.roof,L,x=>w(x)/ca+.35,.2);for(const k in walls)strips('Wall cladding',s.wall,walls[k].len,walls[k].h,0);if(V)add('Cladding','Wall cladding',s.wall,up(V/2),3,Math.round(CL[s.wall][1]*1000)+' mm cover'+tint('W',s.wall));
+ const lm=items.filter(i=>i.g==='Cladding').reduce((t,i)=>t+i.q*i.len*CL[i.key][1]/.762,0);
+ add('Doors','Door leaves and braces','t70',up(3.5*nd),3,'Braced 700 mm doors');add('Doors','Door surrounds','t35',up(2.5*nd),3);add('Doors','Hinges','hinge',3*nd,null);add('Doors','Latches and handles','latch',nd,null);
+ if(V){add('Vents','Openers, hinges and mesh','vent',V,null)}
+ add('Fixings','Cladding screws','rs',up(lm*4.4/50)*50,null);add('Fixings','Batten screws','bs',up(2*(rows.length*(rb+1)+cross)/50)*50,null);
+ const rm=mid.length?rx.filter(x=>x>=xs[mid[0]]-.01&&x<=xs[mid[mid.length-1]]+.01).length:0;
+ add('Fixings','Coach bolts','cb',2*(2*(bays+1)+mid.length),null);add('Fixings','Rafter tie-downs','tie',2*(rb+1)+rm,null);add('Fixings','Framing nails or screws','nail',up(L/3),null);
+ if(R){pack(rx.map(x=>x*Ls/L),.2).forEach(l=>add('Water','Gutter','gut',1,stock(l+.05)));add('Water','Gutter fittings','fit',1,null);add('Water','Gutter brackets','brk',up(Ls/.75)+1,null);add('Water','Downpipe set','down',1,null)}
+ if(R>1){add('Water','Leaf screen','leaf',1,null);add('Water','First flush kit','flush',1,null);add('Water','Diverter chamber pipe','pipe',1,1.5)}
+ let tank=null;if(s.T){const t=TANK[s.T],q=walls[s.TW],mx=q.len-t[1];let p=null;if(mx<=0)p=q.doors.length?null:mx/2;else for(let x=0;x<=mx+1e-9;x+=.05)if(!q.doors.some(d=>x<d.p+.8&&x+t[1]>d.p-.1)&&(p===null||Math.abs(x-s.TP)<Math.abs(p-s.TP)))p=x;
+  tank={p:p??Math.max(0,Math.min(mx,s.TP)),l:t[1],d:t[2],h:t[3],hit:p===null};add('Water',t[0]+' tank',s.T,1,null,`${t[1]} x ${t[2]} x ${t[3]} m`);add('Water','Tank base','pad',1,null,'Level and load bearing');add('Water','Tank connection and overflow','tkfit',1,null);
+  if(tank.hit)warn.push('The tank blocks a door on that wall. Move the door or choose another wall.');if(H-.21<t[3])warn.push(`The gutter is too low to feed this tank. Raise the lowest wall to about ${(Math.ceil((t[3]+.21)*20)/20).toFixed(2)} m, or choose a lower tank.`)}
+ if(L>5*wn)warn.push('This is more than five times as long as it is wide, which is outside AS 4055. It needs its own wind design.');
+ doors.forEach((d,i)=>{if(d.p===null)warn.push(`Door ${i+1} does not fit on that wall.`)});
+ const inMid=x=>mid.length>1&&x>=xs[mid[0]]-.01&&x<=xs[mid[mid.length-1]]+.01,rs1=Math.max(...rx.map(x=>w(x)/ca/(inMid(x)?2:1)));
+ const checks=timber(s,wd,{raf:[rs1,L/rb],beam:[Ls/bays,Math.max(rs1/2+.15,mid.length>1?wx/ca/2*1.25:0),L/rb],rb:[L/rb,wx/ca/up(wx/ca/sp)],wb:[wspan,wgap]});
+ items.forEach(i=>i.cost=i.q*(PR[i.key][1]==='m'?i.len:1)*pr[i.key]);
+ return{items,cuts,warn,checks,total:items.reduce((t,i)=>t+i.cost,0),area:L*(W+Wb)/2,top,z,w,Wb,wx,wn,Ls,ca,a,bays,xs,big,mid,rx,rows,walls,doors,vents,extra,tank,wd,sp}}
+// Point on a wall: distance along it, and distance outside it.
+const wp=(c,k,p,o=0)=>{const L=S.L;if(k==='H')return[p,-o];if(k==='A')return[-o,p];if(k==='B')return[L+o,p];const x=p*L/c.Ls;return[x-o*(c.Wb-S.W)/c.Ls,c.w(x)+o*L/c.Ls]};
+
+function scene(c,o){
+ const {L,H}=S,e=o.tilt,cy=Math.cos(o.yaw),sy=Math.sin(o.yaw),se=Math.sin(e),ce=Math.cos(e),K=100,prim=[],cw=c.wx/2,z=c.z,w=c.w;
+ const P=(x,y,h)=>{const u=x-L/2,v=y-cw,t=u*sy+v*cy,q=h-c.top/2,f=o.dist?o.dist/Math.max(1,o.dist-t*ce-q*se):1;return[(u*cy-v*sy)*K*f,(t*se-q*ce)*K*f,t*ce+h*se,f]};
+ const put=(pts,fn,b=0)=>{const q=pts.map(p=>P(...p));prim.push([q.reduce((t,p)=>t+p[2],0)/q.length+b,fn(q)])},d=q=>q.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+ const poly=(pts,at,b)=>put(pts,q=>`<polygon points="${d(q)}" ${at}/>`,b),line=(p,r,k,col,b)=>put([p,r],q=>`<polyline points="${d(q)}" stroke="${col}" stroke-width="${(k*(q[0][3]+q[1][3])/2).toFixed(1)}" fill="none" stroke-linecap="round"/>`,b);
+ if(o.photo){const a=o.sun*Math.PI/180,X=Math.cos(a),Y=Math.sin(a),k=.75,dx=(X*cy+Y*sy)*k,dy=(Y*cy-X*sy)*k,g=[];for(const[x,y,h]of[[0,0,c.top],[L,0,c.top],[L,c.Wb,z(c.Wb)],[0,S.W,z(S.W)]])g.push(P(x,y,0),P(x+dx*h,y+dy*h,0));prim.push([-95,`<polygon points="${d(hull(g))}" fill="#0b1510" fill-opacity=".3"/>`])}
+ else poly([[-.8,-.8,0],[L+.8,-.8,0],[L+.8,c.Wb+.8,0],[-.8,S.W+.8,0]],'fill="#2c6b45"',-90);poly([[0,0,0],[L,0,0],[L,c.Wb,0],[0,S.W,0]],'fill="#c9b18a"',-80);
+ const bw=Math.min(.8,c.wn*.27);
+ for(const k of['H','S']){if(c.walls[k].doors.length)continue;const y=(x,o)=>k==='H'?.12+o:w(x)-.12-bw+o;poly([[.8,y(.8,0),.02],[L-.8,y(L-.8,0),.02],[L-.8,y(L-.8,bw),.02],[.8,y(.8,bw),.02]],'fill="#5a3b26"',-70);
+  const n=Math.max(1,Math.floor((L-1.9)/.55));for(let i=0;i<=n;i++){const x=.95+i*(L-1.9)/n,h=.35+.3*((i*7)%4)/3,Y0=y(x,bw/2);put([[x,Y0,.05],[x,Y0,h]],q=>{const[X,Y]=q[1],r=17+(i*5)%3*3;return`<path d="M${q[0][0]} ${q[0][1]}L${X} ${Y}" stroke="#2e7d3c" stroke-width="5"/><ellipse cx="${X-r*.6}" cy="${Y+5}" rx="${r}" ry="${r*.6}" fill="#3f9b4a"/><ellipse cx="${X+r*.6}" cy="${Y}" rx="${r}" ry="${r*.6}" fill="#63b957"/>${i%3?'':`<circle cx="${X}" cy="${Y+5}" r="6" fill="#ee4b33"/>`}`})}}
+ const D0=(o.dist||999),cam=[L/2+sy*ce*D0,cw+cy*ce*D0,c.top/2+se*D0],nS=[-(c.Wb-S.W)/c.Ls,L/c.Ls],lay={H:cam[1]<0?20:-20,A:cam[0]<0?20:-20,B:cam[0]>L?20:-20,S:cam[0]*nS[0]+(cam[1]-S.W)*nS[1]>0?20:-20},lr=cam[1]*Math.sin(c.a)+(cam[2]-c.top)*c.ca>0?45:-15,up1=k=>lay[k]>0?27:-19.9;
+ const T='#d9a463',T2='#b97f42';
+ c.xs.forEach((x,i)=>{const k=c.big[i]?13:8,y=w(x);line([x,0,0],[x,0,c.top-.1],k,T2);line([x,y,0],[x,y,z(y)-.1],k,T2)});c.mid.forEach(i=>{const x=c.xs[i],y=w(x)/2;line([x,y,0],[x,y,z(y)-.1],8,T2)});
+ c.extra.forEach(([k,p])=>{const[x,y]=wp(c,k,p);line([x,y,0],[x,y,c.walls[k].h(p)-.1],7,T2)});
+ const bt=13*parseInt(S.sz.beam)/140;line([0,0,c.top-.07],[L,0,c.top-.07],bt,T);line([0,S.W,z(S.W)-.07],[L,c.Wb,z(c.Wb)-.07],bt,T);
+ if(c.mid.length>1){const[p,q]=[c.xs[c.mid[0]],c.xs[c.mid[c.mid.length-1]]];line([p,w(p)/2,z(w(p)/2)-.07],[q,w(q)/2,z(w(q)/2)-.07],13,T)}
+ const ov=.15*c.ca;c.rx.forEach(x=>line([x,-ov,z(-ov)+.05],[x,w(x)+ov,z(w(x)+ov)+.05],7*parseInt(S.sz.raf)/140,T,.3));
+ c.rows.forEach(r=>r.edge?line([-.2,S.W,z(S.W)+.12],[L+.2,c.Wb,z(c.Wb)+.12],4,'#ecc48a',.5):line([r.x0-.2*(r.x0<.01),r.y,z(r.y)+.12],[r.x1+.2*(r.x1>L-.01),r.y,z(r.y)+.12],4,'#ecc48a',.5));
+ for(const k in c.walls){const q=c.walls[k],ds=[...q.doors].sort((p,o)=>p.p-o.p),n=up(Math.max(q.h(0),q.h(q.len)));let from=0;for(const[t,nx]of[...ds.map(o=>[o.p,o.p+.7]),[q.len,0]]){if(t-from>.05)for(let i=0;i<n;i++){const h=.15+i*.95;if(h<Math.min(q.h(from),q.h(t)))line([...wp(c,k,from),h],[...wp(c,k,t),h],5,T)}from=nx}
+  for(const o of ds){const f=(p,h)=>[...wp(c,k,p,.04),h],D='#ff6b4f';poly([f(o.p+.04,.05),f(o.p+.66,.05),f(o.p+.66,o.h),f(o.p+.04,o.h)],`fill="${D}" fill-opacity=".3" stroke="${D}" stroke-width="7" stroke-linejoin="round"`,up1(k));line(f(o.p+.04,.1),f(o.p+.66,o.h-.05),4,D,up1(k)+.01)}}
+ const skin=(k,b=1,t)=>{const f=CL[k];return k==='steel'?`fill="${CB[t][1]}" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linejoin="round"`:`fill="${t?t[1]:f[2]}" fill-opacity="${(t?t[2]:f[3])*b}" stroke="#f6ffff" stroke-opacity=".75" stroke-width="2"`},rib=t=>parseInt(CB[t][1].slice(1,3),16)<110?'#ffffff33':'#00000026';
+ const steel=(cn,ribs,t,dark,b)=>put(cn,q=>`<polygon points="${d(q)}" ${skin('steel',1,t)}/>`+ribs.map(l=>`<polyline points="${d(l.map(p=>P(...p)))}" stroke="${rib(t)}" stroke-width="2"/>`).join('')+(dark?`<polygon points="${d(q)}" fill="#000" fill-opacity=".14"/>`:''),b);
+ if(!o.frame){for(const k in c.walls){const q=c.walls[k],ds=[...q.doors].sort((p,o)=>p.p-o.p);const f=(p,h)=>[...wp(c,k,p,.01),h],sk=skin(S.wall,.8,S.wall==='steel'?S.wallc:shade(S,'wall')),b=lay[k]+.03;if(S.wall==='steel'){const l=[];for(let x=.19;x<q.len;x+=.38)l.push([f(x,.03),f(x,q.h(x)-.03)]);steel([f(0,0),f(q.len,0),f(q.len,q.h(q.len)),f(0,q.h(0))],l,S.wallc,k==='A'||k==='B',b);continue}
+   let from=0;for(const[t,nx,o]of[...ds.map(o=>[o.p,o.p+.7,o]),[q.len,0]]){if(t-from>.02)poly([f(from,0),f(t,0),f(t,q.h(t)),f(from,q.h(from))],sk,b);if(o)poly([f(o.p,o.h),f(nx,o.h),f(nx,q.h(nx)),f(o.p,q.h(o.p))],sk,b);from=nx}}
+  const r=(x,y)=>[x,y,z(y)+.17];const rc=[r(-.2,-ov),r(L+.2,-ov),r(L+.2,c.Wb+ov),r(-.2,S.W+ov)];if(S.roof==='steel'){const l=[];for(let x=.2;x<L;x+=.38)l.push([r(x,-ov),r(x,w(x)+ov)]);steel(rc,l,S.roofc,false,lr)}else poly(rc,skin(S.roof,1,shade(S,'roof')),lr)}
+ for(const t of c.vents){const f=(p,o,h)=>[...wp(c,t.w,p,o),h];poly([f(t.p,.02,t.h),f(t.p+.8,.02,t.h),f(t.p+.8,.35,t.h-.4),f(t.p,.35,t.h-.4)],'fill="#ff6b4f" fill-opacity=".45" stroke="#ff6b4f" stroke-width="5"',up1(t.w))}
+ const B='#8fc6dd',x0=S.W>=c.Wb?0:c.Ls;
+ if(S.R){const g=(p,h)=>[...wp(c,'S',p,.2),h];line(g(-.2,z(S.W)-.06),g(c.Ls+.2,z(c.Wb)-.06),11,B,lay.S>0?47:-21);const gp=g(x0,H-.1);if(c.tank){const t=c.tank,q=wp(c,S.TW,t.p+t.l/2,.35+t.d/2);line(gp,[q[0],q[1],H-.12],7,B,lay.S>0?48:-21);line([q[0],q[1],H-.12],[q[0],q[1],t.h],7,B,lay[S.TW]*1.1)}else line(gp,g(x0,0),8,B,lay.S>0?24:-21)}
+ if(c.tank){const t=c.tank,f=(p,o,h)=>[...wp(c,S.TW,t.p+p,.35+o),h],cn=[[0,0],[t.l,0],[t.l,t.d],[0,t.d]],col=['#5e8291','#6f95a5','#7fa7b6','#6f95a5'];
+  for(let i=0;i<4;i++){const p=cn[i],q=cn[(i+1)%4];poly([f(...p,0),f(...q,0),f(...q,t.h),f(...p,t.h)],`fill="${col[i]}" stroke="#a9cad6" stroke-width="3" stroke-linejoin="round"`,.1+lay[S.TW]*1.3)}poly(cn.map(p=>f(...p,t.h)),'fill="#a6c8d4" stroke="#c9e2ea" stroke-width="3" stroke-linejoin="round"',.9+lay[S.TW]*1.3)}
+ const r=Math.hypot(L,c.wx)/2+1.5,vw=2*r*K,fs=vw*.032/Math.max(1,zm**.8),vh=2*(r*.92*se+(c.top/2+.35)*ce)*K;
+ if(!o.photo)for(const k in WALL){const q=c.walls[k],[x,y]=wp(c,k,q.len/2,S.T&&S.TW===k?c.tank.d+.9:.75),p=P(x,y,0);if(e<.3&&p[2]<P(L/2,cw,0)[2])continue;prim.push([99,`<text x="${p[0]}" y="${p[1]+fs*.35}" text-anchor="middle" fill="#fff" font-size="${fs}" font-weight="600" stroke="#0f3d2b" stroke-width="${fs*.25}" paint-order="stroke">${WALL[k]} ${m1(q.len)}</text>`])}
+ if(o.man){const [k]=Object.keys(WALL).map(k=>[k,P(...wp(c,k,c.walls[k].len/2),0)[2]]).sort((p,q)=>q[1]-p[1])[0],[x,y]=wp(c,k,c.walls[k].len*.8,S.T&&S.TW===k?c.tank.d+1:1);put([[x,y,0],[x,y,1.8]],([p,q])=>{const h=p[1]-q[1],X=p[0],Y=q[1];return`<g fill="#24435c" stroke="#fff" stroke-width="${h*.012}"><path d="M${X-h*.09} ${p[1]}L${X-h*.12} ${Y+h*.24}Q${X} ${Y+h*.13} ${X+h*.12} ${Y+h*.24}L${X+h*.09} ${p[1]}H${X+h*.015}L${X} ${Y+h*.55}L${X-h*.015} ${p[1]}Z"/><circle cx="${X}" cy="${Y+h*.075}" r="${h*.07}"/></g>`},60)}
+ return{vw,vh,base:P(L/2,cw,0),html:prim.sort((p,q)=>p[0]-q[0]).map(p=>p[1]).join('')}}
+// Outline around a set of ground points, for the shadow.
+function hull(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const h=l=>{const o=[];for(const q of l){while(o.length>1){const[a,b]=o.slice(-2);if((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0])>0)break;o.pop()}o.push(q)}o.pop();return o};return[...h(p),...h([...p].reverse())]}
+function draw(c){const q=scene(c,{yaw,tilt,frame});vb=[q.vw,q.vh];frameView();$('view').innerHTML=q.html;if(tab==='photo')drawPhoto()}
+// Photo tab: the picture's width in metres at the greenhouse sets the scale.
+const EX='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#7fb4d6"/><stop offset="1" stop-color="#dcebf0"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#86a35a"/><stop offset="1" stop-color="#5d8040"/></linearGradient></defs><path fill="url(#a)" d="M0 0h1200v420H0z"/><path fill="#8fa9a0" d="M0 340Q180 230 380 310T760 270T1200 330V420H0z"/><path fill="#5f7f5b" d="M0 380Q90 290 170 360T330 350T500 390H0zM820 390Q900 280 1000 350T1200 330V400H820z"/><path fill="#a98b68" d="M0 352h1200v78H0z"/><path stroke="#8a6f50" stroke-width="3" stroke-dasharray="2 28" d="M0 391h1200" fill="none"/><path fill="none" stroke="#8a6f50" stroke-width="78" stroke-dasharray="2 28" d="M0 391h1200"/><path fill="url(#b)" d="M0 428h1200v372H0z"/></svg>');
+const PH0=()=>({x:.5,y:.72,span:14,yaw:-32,tilt:9,dist:14,roll:0,sun:20,man:false});
+let ph=PH0(),pic={w:1200,h:800,src:EX,own:false},pmode='move';
+const PF={pspan:['span',v=>v.toFixed(1)+' m'],pyaw:['yaw',v=>Math.round(v)+'°'],ptilt:['tilt',v=>Math.round(v)+'°'],pdist:['dist',v=>v.toFixed(1)+' m'],proll:['roll',v=>v.toFixed(1)+'°'],psun:['sun',v=>v+'°']};
+function photoG(){const q=scene(C,{yaw:ph.yaw*Math.PI/180,tilt:Math.max(.01,ph.tilt*Math.PI/180),dist:Math.max(ph.dist,Math.hypot(S.L,C.wx)/2+2),sun:ph.sun,man:ph.man,photo:true,frame});
+ return`<g transform="translate(${ph.x*pic.w} ${ph.y*pic.h}) rotate(${ph.roll}) scale(${pic.w/ph.span/100}) translate(${-q.base[0]} ${-q.base[1]})">${q.html}</g>`}
+function drawPhoto(){if(!C)return;for(const i in PF){const[k,f]=PF[i];$(i).value=ph[k];$('o'+i).textContent=f(+ph[k])}$('pman').checked=ph.man;$('stage').setAttribute('viewBox',`0 0 ${pic.w} ${pic.h}`);
+ const im=$('pimg');if(im.getAttribute('href')!==pic.src){im.setAttribute('href',pic.src);im.setAttribute('width',pic.w);im.setAttribute('height',pic.h)}$('pg').innerHTML=photoG()}
+
+// Zoom and pan only move the window onto the drawing.
+function frameView(){const [w,h]=vb;pan=pan.map((p,i)=>{const m=zm>1?vb[i]/2*(1-1/zm):0;return Math.max(-m,Math.min(m,p))});$('view').setAttribute('viewBox',`${pan[0]-w/zm/2} ${pan[1]-h/zm/2} ${w/zm} ${h/zm}`)}
+let C;const GR=['Frame','Roof','Walls','Cladding','Doors','Vents','Fixings','Water'];
+const from=k=>k==='A'||k==='B'?'the high side':'end A';
+function doorList(){
+ $('doors').innerHTML=S.doors.map((d,i)=>`<div class="door"><div class="row"><label for="dw${i}">Door ${i+1}</label><select id="dw${i}" data-w="${i}">${Object.entries(WALL).map(([k,n])=>`<option value="${k}"${k===d.w?' selected':''}>${n}</option>`).join('')}</select><button data-r="${i}" aria-label="Remove door ${i+1}">Remove</button></div><input type="range" id="dp${i}" data-p="${i}" min="0" max="12" step="0.05" aria-label="Door ${i+1} position along the wall"><p id="do${i}"></p></div>`).join('');$('addd').hidden=S.doors.length>=4}
+function rules(){
+ const st=S.site.st,now=new Date(),later=now>=new Date(2027,4,1),n25=['VIC','WA','ACT'].includes(st)||(later&&['NSW','QLD','SA','TAS'].includes(st)),A=C.area,top=C.top+.2;
+ const code=!st?'Choose your state above to see which edition of the National Construction Code (NCC) applies.':n25?`${st} uses <b>NCC 2025</b>.${['WA','ACT'].includes(st)&&!later?' A 12-month transition runs from 1 May 2026, so ask which edition your approval will use.':''}`:st==='NT'?'The NT was still using <b>NCC 2022</b> and had not adopted NCC 2025.':`${st} uses <b>NCC 2022 Amendment 2</b> until 30 April 2027. NCC 2025 is due to start on 1 May 2027.`;
+ const long=Math.max(S.L,C.Ls,C.wx),ap={TAS:[`Low-risk building work can include a shed or greenhouse built on site up to 18 m², or a prefabricated one up to 36 m². Yours is ${A.toFixed(1)} m². Planning rules are separate.`,'https://www.cbos.tas.gov.au/__data/assets/pdf_file/0008/438956/Index-to-Determination-of-Categories-of-Building-Work-2021.pdf'],QLD:[`Small sheds can skip building approval at up to 10 m², 2.4 m high, 2.1 m mean height and 5 m a side. Yours is ${A.toFixed(1)} m², about ${top.toFixed(1)} m high and ${long.toFixed(1)} m on its longest side.`,'https://sunshinecoast.qld.gov.au/development/building/sheds'],WA:[`A permit may not be needed up to 10 m² and 2.4 m high, outside wind regions C and D. Yours is ${A.toFixed(1)} m² and about ${top.toFixed(1)} m high.`,'https://coolgardie.wa.gov.au/documents/12619/kinds-of-building-work-for-which-a-building-permit-is-not-required'],VIC:[`A permit may not be needed up to 10 m² and 3 m high (2.4 m within 1 m of a boundary), beside a home or other main building. Yours is ${A.toFixed(1)} m² and about ${top.toFixed(1)} m high.`,'https://www.southgippsland.vic.gov.au/directory_record/431/sheds'],NSW:['Greenhouses can be exempt development if they meet set size, height and siting rules. Check them before you order.','https://www.planning.nsw.gov.au/sites/default/files/2023-02/cabanas-cubby-houses-ferneries-garden-sheds-gazebos-and-greenhouses-rules-for-exempt-development.pdf'],ACT:['Greenhouses count as Class 10a buildings and can be exempt if they meet set rules.','https://www.planning.act.gov.au/applications-and-assessments/development-applications/check-if-you-need-a-da/accordion-content/garages-sheds-and-gazebos']}[st];
+ const cl=new Set([S.roof,S.wall]);
+ $('rules').innerHTML=`<p>${code}</p><h3>Approval</h3><p>${ap?ap[0]+` <a href="${ap[1]}" target="_blank" rel="noopener">Read the rule</a>. Your council may add others.`:'Ask your council whether this size needs approval.'}</p><h3>Standards that apply</h3><ul>
+ <li><b>AS 4055:2021</b> wind loads for housing, used for the wind class</li><li><b>AS/NZS 1170.2:2021</b> wind actions, for sites or shapes outside AS 4055</li>
+ ${cl.has('ll2')||cl.has('ll3')||cl.has('ice')||cl.has('clear')||cl.has('twin')?'<li><b>AS 1562.3:2006</b> plastic roof and wall sheeting</li>':''}${cl.has('steel')?'<li><b>AS 1562.1</b> metal roof and wall sheeting</li>':''}
+ ${S.R?`<li><b>AS/NZS 3500.3${st?(n25?':2025':':2021'):''}</b> stormwater drainage</li>`:''}</ul><h3>Timber framing</h3><ul>
+ <li><b>${C.wd.cy?`AS 1684.3:2021${n25?' Amendment 1':''}</b> residential timber framing, cyclonic areas`:`AS 1684.2:2021${n25?' Amendment 1':''}</b> residential timber framing, non-cyclonic areas: spans, bracing and tie-downs`}</li>
+ ${C.wd.cy?'':`<li><b>AS 1684.4${st?(n25?':2024':':2010'):''}</b> simplified timber framing, for wind classes N1 and N2 only</li>`}
+ <li><b>AS 1720.1:2010</b> timber design methods, for engineered members outside AS 1684</li>
+ <li><b>AS/NZS 1748</b> machine grading, behind the MGP10 and MGP12 marks</li>
+ <li><b>AS/NZS 1604.1:2021</b> preservative treatment, behind the H3 and H4 marks</li></ul>
+ <p>Your framing is set to <b>MGP${S.grade} H${S.treat}</b>. H3 is for timber above ground. H4 is for ground contact. Posts here are round H4, but in-ground posts that hold up a structure are often specified as H5, so ask your engineer.</p>
+ <h3>Timber size check</h3><table><thead><tr><th>Member</th><th>Size</th><th class="r">Longest span</th><th class="r">Of its limit</th></tr></thead><tbody>${C.checks.map(c=>`<tr><td>${ZN[c.id]}</td><td>${c.size}</td><td class="r num">${m(c.span)}</td><td class="r num">${c.u===null?'Not checked':(c.u>1?'<b style="color:var(--red)">'+Math.round(c.u*100)+'%, too small</b>':Math.round(c.u*100)+'%')}</td></tr>`).join('')}</tbody></table>
+ <p>This compares each size with wind, a person on the roof and sag, using the AS 1720.1 method and published MGP strengths. It does not reproduce the AS 1684 span tables, and it can be stricter than them. It cuts strength by 15% for damp greenhouse air and assumes doors and vents are shut in strong wind.</p><p><b>Not checked:</b> posts, footings, bracing, door frames, tie-downs, bolts, screws, notches or snow.</p><p>Editions checked on 29 December 2026. Confirm them at <a href="https://ncc.abcb.gov.au" target="_blank" rel="noopener">ncc.abcb.gov.au</a> before relying on them.</p>`}
+function show(){
+ C=calc(S,price);for(const k of['shape','L','W','W2','H','P','R','roof','wall','T','TW','grade','treat'])$(k).value=S[k];for(const k in WALL)$('V'+k).value=S.V[k];for(const k of['st','rg','tc','sh','sl','hp'])$(k).value=S.site[k];
+ for(const k of['roof','wall']){const set=SETS[S[k]],g=$(k+'c');$(k+'cw').hidden=!set;if(!set)continue;const cur=S[k+SF[S[k]]],lt=c=>c[3]?`, lets in ${c[3]}% of light`:'';
+  if(g.dataset.set!==S[k]){g.dataset.set=S[k];g.innerHTML=Object.entries(set).map(([i,c])=>`<button role="radio" data-c="${i}" title="${c[0]}${lt(c)}" aria-label="${c[0]}${lt(c)}" style="background:${c[1]}"></button>`).join('')}
+  $(k+'cn').textContent=set[cur][0]+lt(set[cur])+(set[cur][4]?` and cuts heat by ${set[cur][4]}%`:'');for(const b of g.children){const on=b.dataset.c===cur;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}}
+ const pc=c=>Math.round(c.u*100)+'%',bad=C.checks.filter(c=>c.u>1),wcl=C.wd.cls+(S.site.on?'':' (assumed)'),fix=c=>c.rec?`Use ${c.rec} or larger${c.up12?`, or keep ${c.size} in MGP12`:''}.`:c.up12?`Switch to MGP12.`:'No size listed is enough. Get an engineered design.';
+ for(const c of C.checks){$('z-'+c.id).value=c.size;const p=$('zs-'+c.id);p.className=c.u>1?'no':'';p.innerHTML=c.u===null?'Not checked for cyclonic sites.':c.u>1?`Too small for ${wcl}: ${pc(c)} of its limit. ${fix(c)}${c.rec?`<br><button data-v="${c.rec}">Use ${c.rec}</button>`:''}`:`Passes this check for ${wcl}: ${pc(c)} of its limit.`}
+ $('alarm').hidden=!bad.length;$('flag').textContent=bad.length?'Timber too small':'';
+ $('alarm').innerHTML=bad.length?`<div class="w"><h2>Timber too small for wind class ${wcl}</h2><ul>${bad.map(c=>`<li><b>${ZN[c.id]}, ${c.size} MGP${S.grade}:</b> ${pc(c)} of its limit over ${m(c.span)}, from ${c.why}. ${fix(c)}</li>`).join('')}</ul>${bad.some(c=>c.rec)?'<button style="color:var(--ink)">Use the recommended sizes</button>':''}<p>Do not build with these sizes. The recommendation is a simplified check, so have an engineer confirm it.</p></div>`:'';
+ const ang=S.shape==='A';$('w2').hidden=!ang;$('nW').textContent=ang?'Width at end A':'Width';$('lhp').hidden=S.site.sl==='0';
+ for(const k of['L','W','W2'])$('o'+k).textContent=m1(S[k]);$('oH').textContent=m(S.H);$('oP').textContent=S.P+'°';
+ C.doors.forEach((d,i)=>{const r=$('dp'+i);r.max=(C.walls[d.w].len-.7).toFixed(2);r.value=S.doors[i].p;$('do'+i).textContent=d.p===null?'Does not fit here.':`${m(d.p)} from ${from(d.w)}, ${m(d.h)} high${d.moved?'. Shifted to clear a post or door.':''}`});
+ $('tankp').hidden=!S.T;if(C.tank){$('TP').max=Math.max(.1,C.walls[S.TW].len-C.tank.l).toFixed(1);$('TP').value=S.TP;$('oT').textContent=C.tank.p<0?'Longer than this wall, so centred on it.':`${m(C.tank.p)} from ${from(S.TW)}`}
+ const wd=C.wd,on=S.site.on,n=[];C.warn.forEach(t=>n.push(['bad',t]));
+ if(on&&!wd.ok)n.unshift(['bad',`${wd.cy?'This site is in a cyclonic wind region':'This site comes out as '+wd.cls}. These frame sizes do not suit it, so you need an engineered design.`]);
+ n.push(['',on?`Wind class ${wd.cls}, estimated from your site details.`:'Wind class not checked yet. Open “Wind and standards” below and describe your site.']);
+ n.push(['',C.mid.length?`Rafters would span up to ${m(C.wx/C.ca)}, over the 3.2 m limit, so a middle beam on ${C.mid.length} posts is added. Have an engineer size it.`:`Rafters span up to ${m(C.wx/C.ca)}, so no middle beam is added. The high wall is ${m(C.top)}.`]);
+ if(S.roof==='steel')n.push(S.wall==='steel'?['bad','With steel on the roof and walls, almost no daylight reaches the plants.']:['','A steel roof blocks sunlight, so plants will rely on light through the walls.']);
+ {const c=shade(S,'roof');if(c?.[3]&&c[3]<20)n.push(['',`A ${c[0]} roof lets in only ${c[3]}% of light, which is low for most food plants.`])}
+ if(S.R)n.push(['',`Every 10 mm of rain puts up to ${whole(C.area*10)} L in the gutter${S.T?`, so a ${TANK[S.T][0].split(' s')[0]} tank fills after about ${Math.ceil(TANK[S.T][4]/C.area)} mm`:''}.`]);
+ $('note').innerHTML=n.map(x=>`<p class="${x[0]}">${x[1]}</p>`).join('');
+ $('wc').innerHTML=on?`Estimated class<b>${wd.cls}</b>${wd.cy?'Classes C1 to C4 apply here and depend on distance from the coast. Get a site rating.':`${wd.sp?`Design gust ${wd.sp} m/s. `:''}Hill class ${wd.top}${wd.sh!==S.site.sh?', with less shelter counted because of the hill':''}. ${wd.ok?'Timber sizes are checked for this class.':'Beyond what this tool is meant for.'}`}`:'Not checked yet<b>?</b>Answer these questions to estimate it. Until then the parts list assumes N2.';
+ rules();draw(C);$('size').textContent=`${ang?`${m1(S.L)} long, ${S.W.toFixed(1)} to ${m1(S.W2)} wide`:`${S.L.toFixed(1)} × ${m1(S.W)}`}, ${C.area.toFixed(1)} m²`;$('total').textContent='About $'+whole(C.total);
+ const by=GR.map(g=>[g,C.items.filter(i=>i.g===g).reduce((t,i)=>t+i.cost,0)]).filter(x=>x[1]).sort((p,q)=>q[1]-p[1]);
+ $('costs').innerHTML=by.map(([g,v])=>`<div class="bar"><span>${g}</span><div><i style="width:${v/by[0][1]*100}%"></i></div><b class="num">$${whole(v)}</b></div>`).join('');
+ $('parts').innerHTML=GR.map(g=>{const l=C.items.filter(i=>i.g===g);return l.length?`<tr class="g"><td colspan="3">${g}</td></tr>`+l.map(i=>`<tr><td>${i.n}<small>${[PR[i.key][0],i.len&&m1(i.len)+' lengths',i.note].filter(Boolean).join(', ')}</small></td><td class="r num">${i.q}</td><td class="r num">${money(i.cost)}</td></tr>`).join(''):''}).join('');
+ $('cuts').innerHTML=C.cuts.map(i=>`<tr><td>${i.n}<small>${i.size}</small></td><td class="r num">${i.q}</td><td class="r num">${m(i.l)}</td></tr>`).join('');
+ store()}
+function store(){try{localStorage.setItem('ghb1',JSON.stringify({S,price,saved,ui}))}catch{}}
+function list(){$('saved').innerHTML=saved.length?saved.map((d,i)=>{const c=calc(d.S,price);return`<div><span><b>${esc(d.name)}</b><br>${c.area.toFixed(1)} m², about $${whole(c.total)}</span><button data-o="${i}">Open</button><button data-x="${i}">Delete</button></div>`}).join(''):'<p>Save a design to compare its size and price with others.</p>'}
+function prices(){$('prices').innerHTML=Object.entries(PR).filter(([k])=>!TR.test(k)||k===tk(k.split('_')[0],S)).map(([k,v])=>`<label for="p-${k}"><span>${v[0]}, ${v[1]==='m'?'per m':'each'}</span><input id="p-${k}" data-p="${k}" type="number" inputmode="decimal" min="0" step="0.01" value="${+price[k]}"></label>`).join('')}
+function okS(o){const r=DEF();if(!o||typeof o!=='object')return r;
+ for(const k of['L','W','W2','H','P']){const v=Number(o[k]),e=$(k);if(o[k]!=null&&Number.isFinite(v))r[k]=Math.min(+e.max,Math.max(+e.min,v))}
+ if([0,1,2].includes(o.R))r.R=o.R;const vn=x=>Number.isInteger(x)&&x>=0&&x<=4;if(vn(o.V))r.V.H=o.V;else if(o.V)for(const k in WALL)if(vn(o.V[k]))r.V[k]=o.V[k];if(o.grade==='12')r.grade='12';if(o.treat==='4')r.treat='4';if(o.sz)for(const k in SZ)if(SZ[k].includes(o.sz[k]))r.sz[k]=o.sz[k];
+ if(o.shape==='A')r.shape='A';for(const k of['roof','wall']){if(Object.hasOwn(CL,o[k]))r[k]=o[k];for(const t in SETS)if(Object.hasOwn(SETS[t],o[k+SF[t]]))r[k+SF[t]]=o[k+SF[t]]}if(Object.hasOwn(TANK,o.T))r.T=o.T;if(Object.hasOwn(WALL,o.TW))r.TW=o.TW;if(Number.isFinite(o.TP))r.TP=o.TP;
+ if(Array.isArray(o.doors))r.doors=o.doors.slice(0,4).filter(d=>d&&Object.hasOwn(WALL,d.w)&&Number.isFinite(d.p)).map(d=>({w:d.w,p:d.p}));else if(o.D===1)r.doors=[{w:'A',p:0}];
+ if(o.site&&typeof o.site==='object'){for(const k of['st','rg','tc','sh','sl','hp'])if([...$(k).options].some(x=>x.value===o.site[k]))r.site[k]=o.site[k];r.site.on=!!o.site.on}
+ return r}
+function load(o){if(!o)return;S=okS(o.S);for(const k in PR)if(o.price&&Number.isFinite(o.price[k])&&o.price[k]>=0)price[k]=o.price[k];if(Array.isArray(o.saved))saved=o.saved.map(d=>({name:String(d.name),S:okS(d.S)}));if(o.ui){for(const k of['th','vh'])if(Number.isFinite(o.ui[k]))ui[k]=o.ui[k]}if(o.name)$('name').value=o.name;if(Number.isFinite(o.yaw))yaw=o.yaw;if(Number.isFinite(o.tilt))tilt=o.tilt;if(o.tab&&$('t-'+o.tab))tab=o.tab}
+const TB=[...$('tabs').children],pick=(k,f)=>{tab=k;TB.forEach(b=>{const s=b.id==='t-'+k;b.setAttribute('aria-selected',s);b.tabIndex=s?0:-1;$(b.id.slice(2)).hidden=!s;if(s&&f)b.focus()});if(k==='photo')drawPhoto()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.id.slice(2))};
+$('tabs').onkeydown=e=>{const i=TB.findIndex(b=>b.id==='t-'+tab),n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:TB.length-1}[e.key];if(n!==undefined){e.preventDefault();pick(TB[(n+TB.length)%TB.length].id.slice(2),1)}};
+const opts=o=>Object.entries(o).map(([k,v])=>`<option value="${k}">${Array.isArray(v)?v[0]:v}</option>`).join('');
+$('roof').innerHTML=$('wall').innerHTML=opts(CL);for(const k of['roof','wall']){const g=$(k+'c'),set=i=>{S[k+SF[S[k]]]=i;show()};g.onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.c)};
+ g.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();const ids=Object.keys(SETS[S[k]]);set(ids[(ids.indexOf(S[k+SF[S[k]]])+d+ids.length)%ids.length]);g.querySelector('[aria-checked=true]').focus()}}}
+$('T').innerHTML='<option value="">No tank</option>'+opts(TANK);$('TW').innerHTML=opts(WALL);
+for(const k of['L','W','W2','H','P','R'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;if(k==='R'&&!S.R)S.T='';show()});
+for(const k in WALL)$('V'+k).addEventListener('change',e=>{S.V[k]=+e.target.value;show()});
+for(const k in SZ){$('z-'+k).innerHTML=SZ[k].map(z=>`<option>${z}</option>`).join('');$('z-'+k).addEventListener('change',e=>{S.sz[k]=e.target.value;show()});$('zs-'+k).onclick=e=>{const b=e.target.closest('button');if(b){S.sz[k]=b.dataset.v;show();$('z-'+k).focus()}}}
+$('alarm').onclick=e=>{if(e.target.closest('button')){for(const c of C.checks)if(c.rec)S.sz[c.id]=c.rec;show()}};
+for(const k of['grade','treat'])$(k).addEventListener('change',e=>{S[k]=e.target.value;prices();show()});
+for(const k of['shape','roof','wall','TW'])$(k).addEventListener('change',e=>{S[k]=e.target.value;show()});
+$('T').addEventListener('change',e=>{S.T=e.target.value;if(S.T&&!S.R)S.R=1;show()});$('TP').oninput=e=>{S.TP=+e.target.value;show()};
+for(const k of['st','rg','tc','sh','sl','hp'])$(k).addEventListener('change',e=>{S.site[k]=e.target.value;if(k!=='st')S.site.on=true;show()});
+$('doors').addEventListener('input',e=>{const t=e.target;if(t.dataset.p){S.doors[t.dataset.p].p=+t.value;show()}else if(t.dataset.w){S.doors[t.dataset.w].w=t.value;show()}});
+$('doors').onclick=e=>{const b=e.target.closest('button');if(b){S.doors.splice(+b.dataset.r,1);doorList();show()}};
+$('addd').onclick=()=>{const w=['A','B','S','H'].find(k=>!S.doors.some(d=>d.w===k))||'S';S.doors.push({w,p:Math.max(0,(C.walls[w].len-.7)/2)});doorList();show()};
+$('sizes').innerHTML=[['Square',3,3],['Small',3,2.4],['Medium',6,3],['Large',9,4.8]].map(([n,l,w])=>`<button data-l="${l}" data-w="${w}">${n} ${l} × ${w} m</button>`).join('');
+$('sizes').onclick=e=>{const b=e.target.closest('button');if(b){S.L=+b.dataset.l;S.W=+b.dataset.w;S.shape='R';show()}};
+$('views').onclick=e=>{const b=e.target.closest('button');if(!b||b.id==='clad')return;yaw=+b.dataset.y;tilt=+b.dataset.e;zm=1;pan=[0,0];draw(C)};
+$('clad').onclick=()=>{frame=!frame;$('clad').textContent=frame?'Show cladding':'Show frame only';$('clad').setAttribute('aria-pressed',frame);draw(C)};
+let raf=0,pinch=null;const v=$('view'),pts=new Map(),redraw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw(C)})},turn=(x,y)=>{yaw-=x;tilt=Math.max(.05,Math.min(1.55,tilt+y));redraw()};
+const per=()=>{const b=v.getBoundingClientRect();return[b,Math.max(vb[0]/b.width,vb[1]/b.height)]};
+// Zoom, keeping the point under the fingers or pointer still.
+const zoomBy=(f,x,y)=>{const [b,u]=per(),z=Math.max(.5,Math.min(6,zm*f)),k=u*(1/zm-1/z);if(x!==undefined)pan=[pan[0]+(x-b.x-b.width/2)*k,pan[1]+(y-b.y-b.height/2)*k];zm=z;redraw()};
+const two=()=>{const [p,q]=[...pts.values()];return{d:Math.max(10,Math.hypot(p[0]-q[0],p[1]-q[1])),x:(p[0]+q[0])/2,y:(p[1]+q[1])/2}};
+v.onpointerdown=e=>{if(pts.size>1)return;pts.set(e.pointerId,[e.clientX,e.clientY]);try{v.setPointerCapture(e.pointerId)}catch{}pinch=pts.size===2?two():null};
+v.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===1)return turn((e.clientX-o[0])*.01,(e.clientY-o[1])*.007);
+ const n=two(),u=per()[1]/zm;pan=[pan[0]-(n.x-pinch.x)*u,pan[1]-(n.y-pinch.y)*u];zoomBy(n.d/pinch.d,n.x,n.y);pinch=n};
+v.onpointerup=v.onpointercancel=v.onlostpointercapture=e=>{pts.delete(e.pointerId);pinch=null};
+v.addEventListener('wheel',e=>{if(e.deltaY>0&&zm<=.5||e.deltaY<0&&zm>=6)return;e.preventDefault();zoomBy(Math.exp(-Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode?20:1)))*(e.ctrlKey?.01:.003)),e.clientX,e.clientY)},{passive:false});
+const zoomTo=d=>{if(d)zoomBy(d>0?1.3:1/1.3);else{zm=1;pan=[0,0];redraw()}};
+$('zoom').onclick=e=>{const b=e.target.closest('button');if(b)zoomTo(+b.dataset.z)};
+v.onkeydown=e=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];const q={'+':1,'=':1,'-':-1,'0':0}[e.key];if(k){e.preventDefault();turn(...k)}else if(q!==undefined&&!e.ctrlKey&&!e.metaKey){e.preventDefault();zoomTo(q)}};
+let pr=0;const pd=()=>{if(!pr)pr=requestAnimationFrame(()=>{pr=0;drawPhoto()})},say=t=>$('pmsg').textContent=t,wrap=a=>((a+180)%360+360)%360-180;
+for(const i in PF)$(i).addEventListener('input',e=>{ph[PF[i][0]]=+e.target.value;pd()});$('pman').addEventListener('change',e=>{ph.man=e.target.checked;pd()});
+$('preset').onclick=()=>{ph={...PH0(),man:ph.man};pd()};
+const mode=k=>{pmode=k;$('pmove').setAttribute('aria-pressed',k==='move');$('pturn').setAttribute('aria-pressed',k==='turn')};$('pmove').onclick=()=>mode('move');$('pturn').onclick=()=>mode('turn');
+const usePhoto=async f=>{if(!f)return;say('Opening your photo.');const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,2000/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);pic={w:c.width,h:c.height,src:c.toDataURL('image/jpeg',.92),own:true};ph={...PH0(),man:ph.man};$('pout').textContent='';drawPhoto();say('Drag the greenhouse into place, then match its size and angle.')}catch{say('That photo could not be opened. Try a JPG or PNG.')}finally{URL.revokeObjectURL(u)}};
+$('pf').addEventListener('change',e=>{usePhoto(e.target.files[0]);e.target.value=''});
+const st=$('stage'),pp=new Map();let p2=null;st.ondragover=e=>e.preventDefault();st.ondrop=e=>{e.preventDefault();usePhoto(e.dataTransfer.files[0])};
+const pu=()=>{const b=st.getBoundingClientRect();return Math.max(pic.w/b.width,pic.h/b.height)},two2=()=>{const[a,b]=[...pp.values()];return{d:Math.max(10,Math.hypot(a[0]-b[0],a[1]-b[1])),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}},shift=(x,y)=>{const u=pu();ph.x=Math.max(0,Math.min(1,ph.x+x*u/pic.w));ph.y=Math.max(0,Math.min(1.1,ph.y+y*u/pic.h))},spanBy=f=>ph.span=Math.max(4,Math.min(50,ph.span*f));
+st.onpointerdown=e=>{if(pp.size>1)return;pp.set(e.pointerId,[e.clientX,e.clientY]);try{st.setPointerCapture(e.pointerId)}catch{}p2=pp.size===2?two2():null};
+st.onpointermove=e=>{const o=pp.get(e.pointerId);if(!o)return;const x=e.clientX-o[0],y=e.clientY-o[1];pp.set(e.pointerId,[e.clientX,e.clientY]);if(pp.size===2){const n=two2();spanBy(p2.d/n.d);shift(n.x-p2.x,n.y-p2.y);p2=n}else if(pmode==='move')shift(x,y);else{ph.yaw=wrap(ph.yaw-x*.5);ph.tilt=Math.max(0,Math.min(60,ph.tilt+y*.2))}pd()};
+st.onpointerup=st.onpointercancel=st.onlostpointercapture=e=>{pp.delete(e.pointerId);p2=null};
+st.addEventListener('wheel',e=>{e.preventDefault();spanBy(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.002));pd()},{passive:false});
+st.onkeydown=e=>{const k={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];if(k){e.preventDefault();shift(...k);pd()}};
+let dl=null;try{window.claude?.use?.('downloads').then(x=>dl=x,()=>{})}catch{}
+const loadImg=src=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=src});
+$('psave').onclick=async()=>{say('Making your picture.');try{const c=document.createElement('canvas');c.width=pic.w;c.height=pic.h;const x=c.getContext('2d');x.drawImage(await loadImg(pic.src),0,0,pic.w,pic.h);
+ x.drawImage(await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${pic.w}" height="${pic.h}" viewBox="0 0 ${pic.w} ${pic.h}">${photoG()}</svg>`)),0,0,pic.w,pic.h);
+ const b=await new Promise(y=>c.toBlob(y,'image/jpeg',.92));if(dl)try{await dl.save({filename:'greenhouse-in-photo.jpg',data:b});say('Picture saved.');return}catch{}
+ const i=new Image();i.alt='Your greenhouse in the photo';i.src=c.toDataURL('image/jpeg',.92);$('pout').replaceChildren(i);say('Press and hold the picture below, or right-click it, to save it.')}catch{say('The picture could not be made. Try a smaller photo.')}};
+$('prices').oninput=e=>{const k=e.target.dataset.p,n=parseFloat(e.target.value);if(k&&n>=0){price[k]=n;show();list()}};
+$('reset').onclick=()=>{price=base();prices();show();list()};
+$('sf').onsubmit=e=>{e.preventDefault();saved.push({name:$('name').value.trim()||`Design ${saved.length+1}`,S:structuredClone(S)});$('name').value='';list();store();$('msg').textContent='Saved in this browser only.'};
+$('saved').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o){S=structuredClone(saved[b.dataset.o].S);doorList();prices();show();scrollTo(0,0)}else{saved.splice(+b.dataset.x,1);list();store()}};
+for(const b of document.querySelectorAll('.copy'))b.onclick=async()=>{const t=[`Greenhouse: ${$('size').textContent}, lowest wall ${m(S.H)}, high wall ${m(C.top)}, roof ${S.P} degrees`,`Framing: MGP${S.grade} H${S.treat}. Rafters ${S.sz.raf}, beams ${S.sz.beam}, roof battens ${S.sz.rb}, wall battens ${S.sz.wb}. Roof: ${CL[S.roof][0]}${shade(S,'roof')?', '+shade(S,'roof')[0]:''}. Walls: ${CL[S.wall][0]}${shade(S,'wall')?', '+shade(S,'wall')[0]:''}.`,...C.doors.filter(d=>d.p!==null).map((d,i)=>`Door ${i+1}: ${WALL[d.w]}, ${m(d.p)} from ${from(d.w)}`),`Wind class: ${S.site.on?C.wd.cls+' (estimate)':'not checked'}`,...C.vents.map((d,i)=>`Vent ${i+1}: ${WALL[d.w]}, ${m(d.p)} from ${from(d.w)}`),...C.checks.filter(c=>c.u>1).map(c=>`WARNING: ${ZN[c.id]} ${c.size} are too small, at ${Math.round(c.u*100)}% of their limit.${c.rec?` Use ${c.rec} or larger.`:' Get an engineered design.'}`),...C.warn.map(x=>'WARNING: '+x),...(S.site.on&&!C.wd.ok?['WARNING: these frame sizes do not suit this site. Engineered design needed.']:[]),`Estimate: ${money(C.total)} AUD. Planning estimate only, not engineered.`,'','PARTS','Item\tMaterial\tLength m\tQty\tCost',...C.items.map(i=>[i.n,PR[i.key][0],i.len??'',i.q,i.cost.toFixed(2)].join('\t')),'','CUT LIST','Part\tSize\tQty\tLength m',...C.cuts.map(i=>[i.n,i.size,i.q,i.l.toFixed(2)].join('\t'))].join('\n');
+ try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}setTimeout(()=>b.textContent='Copy lists',2000)};
+const start=o=>{if(o&&o.S)load(o);pick(tab);prices();doorList();list();show();size()};
+try{load(JSON.parse(localStorage.getItem('ghb1')))}catch{}
+// Resize the top area: whole area on wide screens, the drawing on narrow ones.
+const grip=$('grip'),mob=matchMedia('(max-width:820px)'),cur=()=>mob.matches?$('view').getBoundingClientRect().height:$('scene').getBoundingClientRect().height;
+const size=()=>{for(const k of['th','vh'])ui[k]?$('top').style.setProperty('--'+k,ui[k]+'px'):$('top').style.removeProperty('--'+k);grip.setAttribute('aria-valuenow',Math.round(cur()))};
+const setH=h=>{const lo=mob.matches?180:380;ui[mob.matches?'vh':'th']=Math.round(Math.max(lo,Math.min(mob.matches?800:1400,h)));size()};
+let gr=null;grip.onpointerdown=e=>{gr=[e.clientY+scrollY,cur()];try{grip.setPointerCapture(e.pointerId)}catch{}};grip.onpointermove=e=>{if(gr)setH(gr[1]+e.clientY+scrollY-gr[0])};grip.onpointerup=grip.onpointercancel=()=>{if(gr){gr=null;store()}};
+grip.ondblclick=()=>{delete ui.th;delete ui.vh;size();store()};grip.onkeydown=e=>{const d={ArrowUp:-30,ArrowDown:30}[e.key];if(d){e.preventDefault();setH(cur()+d);store()}};mob.addEventListener('change',size);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,price,saved,ui,yaw,tilt,tab,name:$('name').value}));
+start();if(hot?.ready)hot.ready(start);
+}
+</script></body></html>
