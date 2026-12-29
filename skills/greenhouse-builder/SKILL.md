@@ -41,6 +41,6 @@ Do not loosen the timber, bracing or wind calculations to clear a warning. Chang
 
 - **Australia only.** Prices, wind regions, standards and approval rules are Australian. For another country, say so before building. The 3D drawing and cut list still help, but the wind class, approvals and prices do not apply.
 - **Simplified checks only:** timber sizes and bracing. Post bays are often narrower than the published bracing ratings are written for, so an engineer must confirm the bracing.
-- **Not checked:** posts, footings, brace fixings, door frames, tie-downs, other fixings and snow. Cyclonic regions C and D get no timber or bracing check and need an engineered design.
+- **Not checked:** posts, footings, hip roof ridge boards, ties and hip joints, cathedral ridge beam joints, brace fixings, door frames, tie-downs, other fixings and snow. Cyclonic regions C and D get no timber or bracing check and need an engineered design.
 - **Rules go out of date.** The page's standards and approval notes were checked on 29 December 2026. If it is well after that, tell the person to confirm them at ncc.abcb.gov.au and with their council.
-- **Shape.** It draws a single-slope roof on a rectangle, or a four-sided plan with one angled side. It cannot do gable, dome or hoop shapes. Say so instead of forcing a fit.
+- **Shape.** Skillion, hip or cathedral roof on a rectangle, or a skillion roof on a plan with one angled side. The cathedral roof is a gable held up by a ridge beam on posts, so offer it when someone asks for a gable, and mention the posts. It cannot do domes, hoops or gables with ties. Say so instead of forcing a fit.

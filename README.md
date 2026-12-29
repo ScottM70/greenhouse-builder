@@ -2,7 +2,7 @@
 
 An AI agent skill that builds an interactive web page for designing a timber-framed greenhouse in Australia.
 
-The page has a 3D drawing, parts list, cut list, cost estimate, timber size check, bracing advice, wind class estimate, rainwater tank options and a tab for placing the design in a photo of your site.
+You can choose a skillion, hip or open cathedral roof. The page has a 3D drawing, parts list, cut list, cost estimate, timber size check, bracing advice, wind class estimate, rainwater tank options and a tab for placing the design in a photo of your site.
 
 > **Planning estimate only.** This is not an engineered design or a compliance certificate. Timber sizes and bracing get simplified checks. Posts, footings, tie-downs, fixings and snow are not checked. Have an engineer and a building surveyor or certifier confirm any design before you build it.
 
@@ -26,7 +26,7 @@ The build script needs Python 3. The optional browser check also needs [Playwrig
 
 - Prices, wind regions, standards and approval rules are Australian. Prices are estimates.
 - The standards and approval notes were checked on 29 December 2026. Confirm them at [ncc.abcb.gov.au](https://ncc.abcb.gov.au) and with your council.
-- It draws single-slope roofs only, not gables, domes or hoops.
+- It draws skillion, hip and cathedral roofs, not domes or hoops. Hip and cathedral roofs need square corners.
 
 ## Licence
 

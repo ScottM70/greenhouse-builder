@@ -20,12 +20,14 @@ A JSON object with two optional parts, `design` and `prices`. Every key is optio
 
 | Key | Meaning | Allowed | Default |
 |---|---|---|---|
-| `shape` | Corners | `R` all square, `A` one angled side | `R` |
+| `rt` | Roof shape | `S` skillion, `H` hip, `C` cathedral (two slopes, open to the ridge) | `S` |
+| `rp` | Most distance between ridge posts, only with `rt` `C` | 3, 4 or 5.4 | 3 |
+| `shape` | Corners | `R` all square, `A` one angled side (skillion only) | `R` |
 | `L` | Length | 2.4 to 12 | 6 |
 | `W` | Width (at end A if angled) | 2 to 5.4 | 3 |
 | `W2` | Width at end B, only with `shape` `A` | 2 to 5.4 | 2 |
-| `H` | Lowest wall height | 2.1 to 3 | 2.4 |
-| `P` | Roof slope, degrees | 5 to 12 | 5 |
+| `H` | Wall height (lowest wall on a skillion) | 2.1 to 3 | 2.4 |
+| `P` | Roof slope, degrees | skillion 5 to 12, others 10 to 30 | skillion 5, hip 20, cathedral 15 |
 | `grade` | Timber strength | `10` MGP10, `12` MGP12 | `10` |
 | `treat` | Treatment | `3` H3, `4` H4 | `3` |
 | `sz` | Timber sizes | see below | |
@@ -40,15 +42,16 @@ A JSON object with two optional parts, `design` and `prices`. Every key is optio
 
 `grade`, `treat` and all `site` values are strings. A tank needs `R` of 1 or 2.
 
-**Walls:** `H` high side, `S` low side, `A` end A, `B` end B. Positions run from end A on the long sides, and from the high side on the ends.
+**Walls:** `H` high side and `S` low side on a skillion, or back side and front side on the other roofs, `A` end A, `B` end B. Positions run from end A on the long sides, and from the high or back side on the ends. A cathedral roof has a post in the middle of each end wall, so a door cannot go there.
 
 **Timber sizes (`sz`):**
-- `raf` rafters and `beam` beams: `90x45`, `120x45`, `140x45`, `190x45`, `240x45`, `290x45` (default `140x45`)
+- `raf` rafters, `beam` beams, `hip` hip rafters and `ridge` cathedral ridge beam: `90x45`, `120x45`, `140x45`, `190x45`, `240x45`, `290x45` (default `140x45`, or `190x45` for `hip` and `ridge`)
 - `rb` roof battens: `70x35`, `90x35`, `70x45`, `90x45` (default `70x45`)
 - `wb` wall battens: `70x45`, `90x45`, `120x45`, `140x45`, `190x45` (default `90x45`)
 
 **Bracing (`brace`):** an object with any of `H`, `S`, `A`, `B` and `R` for the roof, for example `{"A": "ply", "R": "st10"}`.
 - `rec` recommended strap, which picks the size and number of bays for the wind class. Leave a wall out to get this.
+- A hip roof needs no `R` value: its hip rafters brace it
 - `st8` strap 30x0.8, `st10` strap 30x1.0, `none` no bracing
 - `eng` engineered bracing designed by others. The page does not check it, and leaves it out of the cost unless the `eng` price is set
 - `wood` crossed timber braces and `ply` plywood panels, for walls only
@@ -72,6 +75,6 @@ Use anything but `rec` only when the person asked for it. Never choose `eng` jus
 
 ## prices
 
-Australian dollars, replacing the default for that item. Per metre: `p130` and `p80` posts, `ice`, `clear`, `ll2`, `ll3`, `twin`, `steel`, `film`, `gut` gutter, `pipe` diverter pipe. Each: `conc` concrete bag, `hinge`, `latch`, `vent` opener set, `rs` roofing screw, `bs` batten screw, `cb` coach bolt, `tie` rafter tie-down, `nail` fixings box, `fit` gutter fittings, `brk` gutter bracket, `down` downpipe, `leaf` leaf screen, `flush` first flush kit, `t2`, `t3`, `t5` tanks, `pad` tank base, `tkfit` tank connection, `st8` and `st10` 30 m strap rolls, `tens` strap tensioner, `ply` plywood sheet, `eng` engineered bracing for one wall or the roof (default 0).
+Australian dollars, replacing the default for that item. Per metre: `p130` and `p80` posts, `ice`, `clear`, `ll2`, `ll3`, `twin`, `steel`, `film`, `gut` gutter, `pipe` diverter pipe. Each: `conc` concrete bag, `hinge`, `latch`, `vent` opener set, `rs` roofing screw, `bs` batten screw, `cb` coach bolt, `tie` rafter tie-down, `nail` fixings box, `fit` gutter fittings, `brk` gutter bracket, `down` downpipe, `leaf` leaf screen, `flush` first flush kit, `t2`, `t3`, `t5` tanks, `pad` tank base, `tkfit` tank connection, `st8` and `st10` 30 m strap rolls, `tens` strap tensioner, `ply` plywood sheet, `eng` engineered bracing for one wall or the roof (default 0), `cap` 3 m length of roof capping, `gcn` gutter corner.
 
 Framing timber is per metre: `t70`, `t90`, `t120`, `t140`, `t190`, `t240`, `t290` (all x45), `t35` (70x35) and `t9035` (90x35). These are MGP10 H3. Add `_123` for MGP12 H3, `_104` for MGP10 H4 or `_124` for MGP12 H4, for example `t140_123`.

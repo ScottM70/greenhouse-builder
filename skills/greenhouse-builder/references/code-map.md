@@ -9,6 +9,7 @@ One HTML file, no build step or libraries. It loads the Outfit font from Google 
 | Tanks | `TANK` |
 | Prices and item names | `PR`, and `TP` for timber |
 | Default design | `DEF` |
+| Roof shapes | `rt` in `calc` and `scene`: `hip`/`hp` for hip, `cat`/`cg` for cathedral. Slope limits are in `PITCH` |
 | Slider limits | `<input type="range"` for `L`, `W`, `W2`, `H`, `P` |
 | Wind class | `wind(o)` |
 | Timber check | `timber(s,wd,g)` |

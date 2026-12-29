@@ -11,17 +11,18 @@ STEEL = ("dover-white surfmist classic-cream southerly paperbark evening-haze sh
 LL2, LL3 = ["clear", "opal", "cream", "bronze", "grey"], ["frost", "platinum", "gunmetal"]
 WALLS = ["A", "B", "H", "S"]
 BIG = ["90x45", "120x45", "140x45", "190x45", "240x45", "290x45"]
-SIZES = {"raf": BIG, "beam": BIG, "rb": ["70x35", "90x35", "70x45", "90x45"],
+SIZES = {"raf": BIG, "hip": BIG, "ridge": BIG, "beam": BIG, "rb": ["70x35", "90x35", "70x45", "90x45"],
          "wb": ["70x45", "90x45", "120x45", "140x45", "190x45"]}
-RANGE = {"L": (2.4, 12), "W": (2, 5.4), "W2": (2, 5.4), "H": (2.1, 3), "P": (5, 12), "TP": (0, 12)}
-ENUM = {"shape": ["R", "A"], "grade": ["10", "12"], "treat": ["3", "4"], "roof": CLAD, "wall": CLAD,
+RANGE = {"L": (2.4, 12), "W": (2, 5.4), "W2": (2, 5.4), "H": (2.1, 3), "TP": (0, 12)}
+PITCH = {"S": (5, 12), "H": (10, 30), "C": (10, 30)}
+ENUM = {"rt": ["S", "H", "C"], "rp": [3, 4, 5.4], "shape": ["R", "A"], "grade": ["10", "12"], "treat": ["3", "4"], "roof": CLAD, "wall": CLAD,
         "roofc": STEEL, "wallc": STEEL, "roofl": LL2, "walll": LL2, "roofh": LL3, "wallh": LL3,
         "R": [0, 1, 2], "T": ["", "t2", "t3", "t5"], "TW": WALLS}
 BRACE = ["rec", "st8", "st10", "wood", "ply", "eng", "none"]
 SITE = {"st": ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"], "rg": ["A", "B1", "B2", "C", "D"],
         "tc": ["3", "2.5", "2", "1"], "sh": ["FS", "PS", "NS"], "sl": list("01234"), "hp": list("01234")}
 PRICE = set("p130 p80 conc hinge latch vent rs bs cb tie nail gut fit brk down leaf flush pipe "
-            "t2 t3 t5 pad tkfit st8 st10 tens ply eng".split()) | set(CLAD)
+            "t2 t3 t5 pad tkfit st8 st10 tens ply eng cap gcn".split()) | set(CLAD)
 TIMBER = re.compile(r"t(35|9035|70|90|120|140|190|240|290)(_(123|104|124))?")
 
 
@@ -44,9 +45,11 @@ def validate(cfg):
         if not any(type(v) is type(a) and v == a for a in allowed):
             err.append(f"{name} is {v!r}: use one of {allowed}")
 
+    rt = d.get("rt", "S")
+    limits = {**RANGE, "P": PITCH.get(rt if isinstance(rt, str) else "S", (5, 30))}
     for k, v in d.items():
-        if k in RANGE:
-            lo, hi = RANGE[k]
+        if k in limits:
+            lo, hi = limits[k]
             if not number(v) or not lo <= v <= hi:
                 err.append(f"{k} is {v!r}: must be a number from {lo} to {hi}")
         elif k in ENUM:
@@ -84,6 +87,10 @@ def validate(cfg):
             err.append(f"unknown or malformed design key '{k}'")
     if d.get("T") and d.get("R", 2) == 0:
         err.append("a tank needs a gutter: set R to 1 or 2")
+    if d.get("shape") == "A" and rt != "S":
+        err.append("shape A only works with a skillion roof: use rt S, or shape R")
+    if "rp" in d and rt != "C":
+        err.append("rp only applies when rt is C")
     if "W2" in d and d.get("shape") != "A":
         err.append("W2 only applies when shape is A")
     for k, v in prices.items():
