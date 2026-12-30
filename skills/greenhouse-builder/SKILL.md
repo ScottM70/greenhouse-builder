@@ -10,8 +10,8 @@ The finished page is bundled at `assets/greenhouse-builder.html`. It has no depe
 
 ## Steps
 
-1. **Collect what the person has already said.** Size, cladding, doors, vents, tank, site and prices are all optional. Do not interview them: every control is on the page. If they gave nothing, build the standard page.
-2. **Write a config file** only if they gave details. Read `references/config.md` for the keys. Use only what they told you. Leave out unknown site details, so the page says "not checked" instead of showing a wind class based on a guess.
+1. **Collect what the person has already said.** Size, roof shape, cladding for each wall, posts, footing depth, doors, vents, tank, site and prices are all optional. Do not interview them: every control is on the page. If they gave nothing, build the standard page.
+2. **Write a config file** only if they gave details. Read `references/config.md` for the keys. Use only what they told you. Leave out unknown site details, so the page says "not checked" instead of showing a wind class based on a guess. Leave out timber and post sizes unless they asked for a size: the page picks sizes that pass its checks, and resizes them when the design changes.
 3. **Build the page:**
    ```bash
    python3 scripts/build.py --out greenhouse-builder.html
@@ -22,9 +22,9 @@ The finished page is bundled at `assets/greenhouse-builder.html`. It has no depe
    ```bash
    python3 scripts/check.py greenhouse-builder.html --config design.json
    ```
-   Leave out `--config` for the standard page. This opens the page in a headless browser, confirms the settings loaded, and prints the size, cost, wind class and warnings. If it reports SKIPPED, Playwright is not installed: say the page was not tested in a browser.
+   Leave out `--config` for the standard page. This opens the page in a headless browser, confirms the settings loaded, exports a test PDF, and prints the size, cost, wind class and warnings. If it reports SKIPPED, Playwright is not installed: say the page was not tested in a browser.
 5. **Deliver the file unchanged.** If a tool for publishing web pages or artifacts is available, use it with the built file, and declare the `downloads` capability if the tool supports capabilities ("Save picture" and "Export PDF" use it. In an ordinary browser they download normally). Otherwise give the person the HTML file.
-6. **Reply briefly.** Give the size and approximate cost, and repeat every warning that `check.py` printed, and any bracing it lists as left to an engineer. Say it is a planning estimate, and that an engineer and a building surveyor or certifier need to confirm the design before anyone builds it.
+6. **Reply briefly.** Give the size and approximate cost, and repeat every warning that `check.py` printed, and any bracing it lists as left to an engineer. Mention that "Export PDF" on the page makes scale drawing sheets of every side. Say it is a planning estimate, and that an engineer and a building surveyor or certifier need to confirm the design before anyone builds it.
 
 ## If they want the page itself changed
 
@@ -37,7 +37,7 @@ Keep these in every version:
 - no outside scripts, fonts or libraries: `check.py` fails if the page tries to load any
 - "What this tool does not prove", the timber and bracing alarms and the "not engineered" text, because people may build from the result
 
-Do not loosen the timber, bracing or wind calculations to clear a warning. Change the design instead: larger timber, MGP12, a smaller span, recommended bracing, or a door or vent moved to free up wall for bracing. If no listed bracing is enough, set that wall to engineered bracing only if the person agrees to get it designed.
+Do not loosen the timber, bracing or wind calculations to clear a warning. The page already goes up in size where a listed size is enough, so change the design instead: MGP12, a smaller span, recommended bracing, or a door or vent moved to free up wall for bracing. If no listed bracing is enough, set that wall to engineered bracing only if the person agrees to get it designed.
 
 ## Limits to be honest about
 
