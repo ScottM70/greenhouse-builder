@@ -2,9 +2,9 @@
 
 An AI agent skill that builds an interactive web page for designing a timber-framed greenhouse in Australia. The page is one HTML file with **no dependencies**: no libraries, no outside fonts or scripts, no server and no account. It works offline.
 
-You can choose a skillion, hip or open cathedral roof. Each wall can have its own cladding, with a different material at the bottom, including painted treated pine palings. Posts can be round or square, treated to H4 or H5. The page has a 3D drawing, parts list, cut list, cost estimate, timber and post size check, bracing advice, wind class estimate and rainwater tank options. Timber sizes and bracing adjust when the design changes. It can place the design in a photo of your site, and export a PDF with scale drawing sheets of every side.
+You can choose a skillion, hip or open cathedral roof. Each wall can have its own cladding, with a different material at the bottom, including painted treated pine palings. Posts can be round or square, treated to H4 or H5, with a footing depth you choose. The page has a 3D drawing, parts list, cut list, cost estimate, timber and post size check, bracing advice, wind class estimate and rainwater tank options. Timber sizes and bracing adjust when the design changes. It can place the design in a photo of your site, and export a PDF with scale drawing sheets of every side.
 
-> **Planning estimate only.** This is not an engineered design or a compliance certificate. Timber sizes, wall posts and bracing get simplified checks. Footings, tie-downs, fixings and snow are not checked. Have an engineer and a building surveyor or certifier confirm any design before you build it.
+> **Planning estimate only.** This is not an engineered design or a compliance certificate. Timber sizes, wall posts and bracing get simplified checks. Footing depth, tie-downs, fixings and snow are not checked. Have an engineer and a building surveyor or certifier confirm any design before you build it.
 
 ## Use the page without AI
 

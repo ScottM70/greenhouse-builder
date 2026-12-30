@@ -32,6 +32,7 @@ A JSON object with two optional parts, `design` and `prices`. Every key is optio
 | `treat` | Framing treatment | `3` H3, `4` H4 | `3` |
 | `pshape` | Post shape | `R` round, `S` square | `R` |
 | `ptreat` | Post treatment | `4` H4, `5` H5 | `4` |
+| `fd` | Footing depth. Changes post lengths and concrete, but is not checked | 0.45 to 1.5 | 0.75 |
 | `sz` | Timber and post sizes | see below | sized to pass the checks |
 | `brace` | Bracing for each wall and the roof | see below | all `rec` |
 | `roof`, `wall` | Cladding, `wall` for all walls | see below | `ice` |

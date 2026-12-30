@@ -12,7 +12,7 @@ One HTML file with no dependencies, libraries or build step. The Outfit font is 
 | Prices and item names | `PR`, and `TP` for timber |
 | Default design | `DEF` |
 | Roof shapes | `rt` in `calc` and `scene`: `hip`/`hp` for hip, `cat`/`cg` for cathedral. Slope limits are in `PITCH` |
-| Slider limits | `<input type="range"` for `L`, `W`, `W2`, `H`, `P` |
+| Slider limits | `<input type="range"` for `L`, `W`, `W2`, `H`, `P`, `fd` |
 | Wind class | `wind(o)` |
 | Timber check | `timber(s,wd,g)` |
 | Bracing check and ratings | `brace(s,wd,g)`, `BR`, and `BT` for names |
