@@ -8,6 +8,9 @@ CLAD = ["ice", "clear", "ll2", "ll3", "twin", "steel", "film"]
 STEEL = ("dover-white surfmist classic-cream southerly paperbark evening-haze shale-grey dune bluegum "
          "windspray gully wallaby pale-eucalypt basalt jasper woodland-grey ironstone deep-ocean "
          "cottage-green manor-red monument night-sky").split()
+PAINT = ("none white cream light-grey mid-grey charcoal black sage-green dark-green pale-blue navy barn-red "
+         "terracotta yellow-ochre dark-brown").split()
+ROUND, SQUARE = ["80", "100", "130", "150", "175", "200"], ["s90", "s100", "s115", "s125", "s140", "s150"]
 LL2, LL3 = ["clear", "opal", "cream", "bronze", "grey"], ["frost", "platinum", "gunmetal"]
 WALLS = ["A", "B", "H", "S"]
 BIG = ["90x45", "120x45", "140x45", "190x45", "240x45", "290x45"]
@@ -15,13 +18,15 @@ SIZES = {"raf": BIG, "hip": BIG, "ridge": BIG, "beam": BIG, "rb": ["70x35", "90x
          "wb": ["70x45", "90x45", "120x45", "140x45", "190x45"]}
 RANGE = {"L": (2.4, 12), "W": (2, 5.4), "W2": (2, 5.4), "H": (2.1, 3), "TP": (0, 12)}
 PITCH = {"S": (5, 12), "H": (10, 30), "C": (10, 30)}
-ENUM = {"rt": ["S", "H", "C"], "rp": [3, 4, 5.4], "shape": ["R", "A"], "grade": ["10", "12"], "treat": ["3", "4"], "roof": CLAD, "wall": CLAD,
+ENUM = {"rt": ["S", "H", "C"], "rp": [3, 4, 5.4], "shape": ["R", "A"], "grade": ["10", "12"], "treat": ["3", "4"],
+        "pshape": ["R", "S"], "ptreat": ["4", "5"], "roof": CLAD, "wall": CLAD + ["pine"], "wallp": PAINT,
         "roofc": STEEL, "wallc": STEEL, "roofl": LL2, "walll": LL2, "roofh": LL3, "wallh": LL3,
         "R": [0, 1, 2], "T": ["", "t2", "t3", "t5"], "TW": WALLS}
+MATERIAL = {"k": CLAD + ["pine"], "c": STEEL, "l": LL2, "h": LL3, "p": PAINT}
 BRACE = ["rec", "st8", "st10", "wood", "ply", "eng", "none"]
 SITE = {"st": ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"], "rg": ["A", "B1", "B2", "C", "D"],
         "tc": ["3", "2.5", "2", "1"], "sh": ["FS", "PS", "NS"], "sl": list("01234"), "hp": list("01234")}
-PRICE = set("p130 p80 conc hinge latch vent rs bs cb tie nail gut fit brk down leaf flush pipe "
+PRICE = {f"p{z}{t}" for z in ROUND + SQUARE for t in ("", "_5")} | set("pine flsh paint pnail conc hinge latch vent rs bs cb tie nail gut fit brk down leaf flush pipe "
             "t2 t3 t5 pad tkfit st8 st10 tens ply eng cap gcn".split()) | set(CLAD)
 TIMBER = re.compile(r"t(35|9035|70|90|120|140|190|240|290)(_(123|104|124))?")
 
@@ -55,8 +60,12 @@ def validate(cfg):
         elif k in ENUM:
             choice(k, v, ENUM[k])
         elif k == "sz" and isinstance(v, dict):
+            posts = SQUARE if d.get("pshape") == "S" else ROUND
+            sizes = {**SIZES, "ps": posts, "pb": posts if posts is SQUARE else ROUND[2:]}
+            if ("pb" in v) != ("ps" in v):
+                err.append("sz needs both pb and ps, or neither")
             for m, z in v.items():
-                choice(f"sz.{m}", z, SIZES[m]) if m in SIZES else err.append(f"unknown timber member '{m}'")
+                choice(f"sz.{m}", z, sizes[m]) if m in sizes else err.append(f"unknown timber member '{m}'")
         elif k == "brace" and isinstance(v, dict):
             for w, t in v.items():
                 if w == "R":
@@ -74,6 +83,27 @@ def validate(cfg):
             for i, o in enumerate(v, 1):
                 if not isinstance(o, dict) or set(o) != {"w", "p"} or o["w"] not in WALLS or not number(o["p"]) or o["p"] < 0:
                     err.append(f"door {i} must be like {{\"w\": \"A\", \"p\": 1.1}}")
+        elif k == "wl" and isinstance(v, dict):
+            top = d.get("H", 2.4)
+            top = round((top if number(top) else 2.4) - 0.3, 2)
+            for w, x in v.items():
+                if w not in WALLS or not isinstance(x, dict) or set(x) - {"a", "b", "on", "h"}:
+                    err.append(f"wl.{w} must be a wall with any of a, b, on and h")
+                    continue
+                if "on" in x and not isinstance(x["on"], bool):
+                    err.append(f"wl.{w}.on must be true or false")
+                if "h" in x and (not number(x["h"]) or not 0.3 <= x["h"] <= top):
+                    err.append(f"wl.{w}.h is {x['h']!r}: must be a number from 0.3 to {top}")
+                for part in ("a", "b"):
+                    y = x.get(part, {})
+                    if not isinstance(y, dict):
+                        err.append(f"wl.{w}.{part} must be a material")
+                        continue
+                    for f, z in y.items():
+                        if f in MATERIAL:
+                            choice(f"wl.{w}.{part}.{f}", z, MATERIAL[f])
+                        else:
+                            err.append(f"unknown key wl.{w}.{part}.{f}")
         elif k == "site" and isinstance(v, dict):
             for f, x in v.items():
                 choice(f"site.{f}", x, SITE[f]) if f in SITE else err.append(f"unknown site key '{f}'")
@@ -129,8 +159,10 @@ def main():
             old = "const base=()=>Object.fromEntries(Object.entries(PR).map(([k,v])=>[k,v[2]]));"
             html = swap(html, old, old[:-1].replace("=>Object.fromEntries", "=>({...Object.fromEntries", 1) + f",...{js(prices)}}});")
         if design:
-            line = "try{load(JSON.parse(localStorage.getItem('ghb1')))}catch{}"
-            html = swap(html, line, f"load({{S:{js(design)}}});\n{line}")
+            # Sizes the person did not give are picked to pass the checks. Their own sizes are kept.
+            given = js(list(design.get("sz", {})))
+            html = swap(html, "o?.S?load(o):fit()}catch{S=DEF();fit()}",
+                        f"o?.S?load(o):(load({{S:{js(design)}}}),fit(S,Object.keys(SZ).filter(k=>!{given}.includes(k)),false))}}catch{{S=DEF();fit()}}")
         key = "ghb1-" + hashlib.sha256(js([design, prices]).encode()).hexdigest()[:8]
         html = swap(html, "'ghb1'", f"'{key}'", 2)
     Path(a.out).write_text(html, encoding="utf-8")

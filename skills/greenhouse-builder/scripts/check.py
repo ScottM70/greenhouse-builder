@@ -40,7 +40,14 @@ with sync_playwright() as p:
             sys.exit(2)
     pg = b.new_page(viewport={"width": 1280, "height": 900})
     pg.on("pageerror", lambda e: fail.append(f"script error: {e}"))
-    pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("file:", "data:", "blob:")) else r.abort())
+
+    def route(r):
+        if r.request.url.startswith(("file:", "data:", "blob:")):
+            return r.continue_()
+        fail.append(f"the page tried to load {r.request.url[:90]}, but it must have no dependencies")
+        r.abort()
+
+    pg.route("**/*", route)
     pg.goto(page_path.as_uri(), wait_until="domcontentloaded")
     pg.wait_for_timeout(300)
     text = lambda s: " ".join((pg.locator(s).text_content() or "").split())
@@ -49,7 +56,15 @@ with sync_playwright() as p:
     if not state:
         fail.append("the page did not start")
     else:
-        compare(cfg.get("design", {}), state["S"], "design")
+        want = dict(cfg.get("design", {}))
+        walls = {k: want.pop(k) for k in ("wall", "wallc", "walll", "wallh", "wallp") if k in want}
+        compare(want, state["S"], "design")
+        for w, got in state["S"]["wl"].items():  # wall keys apply to every wall that wl does not change
+            own = want.get("wl", {}).get(w, {}).get("a", {})
+            for k, v in walls.items():
+                f = k[4:] or "k"
+                if f not in own and got["a"][f] != v:
+                    fail.append(f"design.{k}: wanted {v!r}, wall {w} has {got['a'][f]!r}")
         compare(cfg.get("prices", {}), state["price"], "prices")
     for sel, what in [("#view polygon", "3D drawing"), ("#parts tr", "parts list"), ("#cuts tr", "cut list")]:
         if not pg.locator(sel).count():
@@ -81,6 +96,15 @@ with sync_playwright() as p:
     if left:
         unpriced = "" if state["price"].get("eng") else ", and not included in the cost"
         print(f"Left to an engineer: bracing for {', '.join(left)}. Not checked by the page{unpriced}")
+    try:  # The PDF writer is part of the page
+        pg.click("#pdfb")
+        with pg.expect_download(timeout=60000) as d:
+            pg.click("#pdfgo")
+        if not Path(d.value.path()).read_bytes().startswith(b"%PDF-"):
+            fail.append("the exported file is not a PDF")
+        pg.click("#pdfd button[value=close]")
+    except Exception as e:
+        fail.append(f"PDF export did not work: {str(e).splitlines()[0]}")
     before = text("#size")
     pg.evaluate("()=>{const e=document.getElementById('L');e.value=e.value>7?4:9;e.dispatchEvent(new Event('input',{bubbles:true}))}")
     if text("#size") == before:
